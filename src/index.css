@@ -1097,6 +1097,34 @@ body { color: var(--sw-text); }
   letter-spacing: 0.04em;
 }
 .sw-hero-marquee span { color: hsl(195 30% 78%); }
+.sw-marquee-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.sw-marquee-track span {
+  position: relative;
+  color: hsl(195 30% 78%);
+}
+.sw-marquee-track span + span::before {
+  content: "·";
+  position: absolute;
+  left: -14px;
+  color: hsl(195 20% 45%);
+}
+.sw-marquee-track .sw-marquee-lead {
+  color: var(--sw-mint);
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: hsl(165 80% 50% / 0.1);
+  border: 1px solid hsl(165 80% 50% / 0.3);
+}
+.sw-marquee-track .sw-marquee-lead::before { display: none; }
 
 /* ── Compare section dark repaint ───────────────────────── */
 #planpal-compare-section {
