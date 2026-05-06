@@ -436,7 +436,7 @@ export default function PlanCompareSection() {
           )}
         </AnimatePresence>
 
-        <div className="pp-results-heading">
+        <div className="pp-results-heading" id="planpal-results">
           <h3>
             {addressReady
               ? `Plans available at ${addressLabel}`
