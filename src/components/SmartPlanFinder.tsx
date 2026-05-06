@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Gamepad2, Monitor, Tv, BookOpen, MapPin, Lock } from "lucide-react";
+import { Gamepad2, Monitor, Tv, BookOpen, MapPin, Lock, Sparkles, ArrowRight } from "lucide-react";
 import { Cohort, cohortConfig, SubOption } from "@/data/plans";
 import PingRadar from "./sidewave/PingRadar";
 import UptimeMeter from "./sidewave/UptimeMeter";
@@ -25,26 +25,121 @@ const cohortIcons: Record<Cohort, React.ReactNode> = {
   study: <BookOpen size={28} strokeWidth={1.8} />,
 };
 
-const cohortFlourish: Record<Cohort, { node: React.ReactNode; caption: string; metric: string }> = {
+type Stat = { label: string; value: string };
+
+function renderFlourish(cohort: Cohort) {
+  switch (cohort) {
+    case "gaming":
+      return <PingRadar size={240} />;
+    case "wfh":
+      return <UptimeMeter width={420} height={220} />;
+    case "streaming":
+      return <BitrateScope width={420} height={220} />;
+    case "study":
+      return <MeshNetwork width={420} height={240} />;
+  }
+}
+
+const cohortFlourish: Record<Cohort, {
+  caption: string;
+  headline: string;
+  variants: Record<string, { headline: string; stats: Stat[]; tag: string }>;
+}> = {
   gaming: {
-    node: <PingRadar size={260} />,
     caption: "Live ping radar",
-    metric: "<8 ms · Sydney POP",
+    headline: "Sydney edge servers · 6 nodes online",
+    variants: {
+      casual: {
+        tag: "Casual sessions",
+        headline: "Smooth co-op & weekend ranked",
+        stats: [
+          { label: "Target ping", value: "< 25 ms" },
+          { label: "Speed needed", value: "100 Mbps" },
+          { label: "Jitter", value: "stable" },
+        ],
+      },
+      competitive: {
+        tag: "Competitive play",
+        headline: "Tournament-grade ping & jitter",
+        stats: [
+          { label: "Target ping", value: "< 8 ms" },
+          { label: "Speed needed", value: "250–1000 Mbps" },
+          { label: "Packet loss", value: "0.0%" },
+        ],
+      },
+    },
   },
   wfh: {
-    node: <UptimeMeter width={360} height={200} />,
-    caption: "Uptime & latency",
-    metric: "99.97% · 14 ms avg",
+    caption: "Uptime & latency monitor",
+    headline: "99.97% uptime · 14 ms avg latency",
+    variants: {
+      light: {
+        tag: "Email & docs",
+        headline: "Calls, docs and a bit of streaming",
+        stats: [
+          { label: "Speed needed", value: "50–100 Mbps" },
+          { label: "Upload", value: "20 Mbps" },
+          { label: "Uptime", value: "99.9%" },
+        ],
+      },
+      heavy: {
+        tag: "Video calls all day",
+        headline: "Zoom-grade reliability, large uploads",
+        stats: [
+          { label: "Speed needed", value: "250+ Mbps" },
+          { label: "Upload", value: "40+ Mbps" },
+          { label: "Uptime", value: "99.97%" },
+        ],
+      },
+    },
   },
   streaming: {
-    node: <BitrateScope width={360} height={200} />,
     caption: "Bitrate & buffer health",
-    metric: "4K · 25 Mbps stable",
+    headline: "4K HDR · 25 Mbps stable",
+    variants: {
+      hd: {
+        tag: "HD streaming",
+        headline: "Netflix, Stan, Kayo in HD",
+        stats: [
+          { label: "Per stream", value: "5 Mbps" },
+          { label: "Plan", value: "50 Mbps" },
+          { label: "Buffer", value: "instant" },
+        ],
+      },
+      "4k": {
+        tag: "4K · multi-room",
+        headline: "4K HDR across the household",
+        stats: [
+          { label: "Per stream", value: "25 Mbps" },
+          { label: "Plan", value: "100–250 Mbps" },
+          { label: "Buffer", value: "instant" },
+        ],
+      },
+    },
   },
   study: {
-    node: <MeshNetwork width={360} height={220} />,
     caption: "Whole-home mesh",
-    metric: "6 devices · steady",
+    headline: "6 devices online · steady",
+    variants: {
+      "1-2": {
+        tag: "Studio / couple",
+        headline: "1–2 devices, light streaming",
+        stats: [
+          { label: "Speed needed", value: "50 Mbps" },
+          { label: "Devices", value: "1–2" },
+          { label: "Setup", value: "single AP" },
+        ],
+      },
+      "3+": {
+        tag: "Family of 3+",
+        headline: "Lots of devices, peak-hour proof",
+        stats: [
+          { label: "Speed needed", value: "100–250 Mbps" },
+          { label: "Devices", value: "6–12" },
+          { label: "Setup", value: "mesh-ready" },
+        ],
+      },
+    },
   },
 };
 
@@ -81,6 +176,10 @@ export default function SmartPlanFinder({
   };
 
   const activeConfig = activeCohort ? cohortConfig[activeCohort] : null;
+  const flourish = activeCohort ? cohortFlourish[activeCohort] : null;
+  const variantKey = subOption ?? (activeConfig?.subOptions[0]?.value as string | undefined);
+  const activeVariant =
+    flourish && variantKey ? flourish.variants[variantKey] : undefined;
 
   return (
     <div className="pp-smart-finder">
@@ -149,17 +248,46 @@ export default function SmartPlanFinder({
           >
             <div className="sw-cohort-stage">
               <div className="sw-cohort-visual">
-                {activeCohort && cohortFlourish[activeCohort].node}
+                <div className="sw-cohort-visual-frame">
+                  {activeCohort && renderFlourish(activeCohort)}
+                  <div className="sw-cohort-visual-glow" aria-hidden="true" />
+                </div>
                 <div className="sw-cohort-meta">
                   <span className="sw-cohort-caption">
-                    {activeCohort && cohortFlourish[activeCohort].caption}
+                    <Sparkles size={12} /> {flourish?.caption}
                   </span>
-                  <strong>{activeCohort && cohortFlourish[activeCohort].metric}</strong>
+                  <strong>{flourish?.headline}</strong>
                 </div>
               </div>
               <div className="sw-cohort-text">
-                <p className="pp-cohort-desc">{activeConfig.description}</p>
-                <div className="pp-sub-question">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={variantKey ?? "intro"}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
+                  >
+                    {activeVariant && (
+                      <span className="sw-variant-tag">{activeVariant.tag}</span>
+                    )}
+                    <h4 className="sw-variant-headline">
+                      {activeVariant?.headline ?? activeConfig.description}
+                    </h4>
+                    {activeVariant && (
+                      <ul className="sw-stat-grid">
+                        {activeVariant.stats.map((s) => (
+                          <li key={s.label}>
+                            <span>{s.label}</span>
+                            <strong>{s.value}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="pp-sub-question sw-sub-question">
                   <span className="pp-sub-label">{activeConfig.subQuestion}</span>
                   <div className="pp-sub-options">
                     {activeConfig.subOptions.map((opt) => (
@@ -173,6 +301,10 @@ export default function SmartPlanFinder({
                     ))}
                   </div>
                 </div>
+
+                <a className="sw-jump-link" href="#planpal-results">
+                  See matched plans <ArrowRight size={14} />
+                </a>
               </div>
             </div>
           </motion.div>
