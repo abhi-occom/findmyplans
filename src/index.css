@@ -1,0 +1,959 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PlanPal Compare Section — Premium Design System
+   ═══════════════════════════════════════════════════════════════ */
+
+#planpal-compare-section {
+  --pp-bg: hsl(210 20% 97%);
+  --pp-card: hsl(0 0% 100%);
+  --pp-border: hsl(214 22% 88%);
+  --pp-text: hsl(210 60% 17%);
+  --pp-muted: hsl(213 18% 52%);
+  --pp-green: hsl(155 42% 49%);
+  --pp-green-dark: hsl(155 42% 42%);
+  --pp-green-soft: hsl(155 50% 95%);
+  --pp-green-glow: hsl(155 42% 49% / 0.15);
+  --pp-chip: hsl(210 18% 94%);
+  --pp-star: hsl(44 95% 51%);
+  --pp-navy: hsl(210 60% 17%);
+  --pp-shadow-sm: 0 1px 3px hsl(210 30% 15% / 0.06);
+  --pp-shadow: 0 4px 16px hsl(210 30% 15% / 0.07);
+  --pp-shadow-md: 0 8px 28px hsl(210 30% 15% / 0.09);
+  --pp-shadow-lg: 0 16px 48px hsl(210 30% 15% / 0.12);
+  --pp-radius-xl: 20px;
+  --pp-radius-lg: 16px;
+  --pp-radius-md: 12px;
+  --pp-radius-pill: 999px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--pp-bg);
+  padding: 40px 20px 100px;
+  color: var(--pp-text);
+}
+
+#planpal-compare-section * { box-sizing: border-box; }
+#planpal-compare-section .pp-wrap { max-width: 1280px; margin: 0 auto; }
+
+/* ── Smart Plan Finder ──────────────────────────────────────── */
+#planpal-compare-section .pp-smart-finder {
+  text-align: center;
+  margin-bottom: 48px;
+  padding: 0 0 44px;
+  border-bottom: 1px solid hsl(214 22% 90%);
+}
+
+#planpal-compare-section .pp-smart-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pp-green-dark);
+  background: var(--pp-green-soft);
+  padding: 6px 16px;
+  border-radius: var(--pp-radius-pill);
+  margin-bottom: 20px;
+}
+
+#planpal-compare-section .pp-smart-heading h2 {
+  margin: 0 0 10px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--pp-navy);
+  line-height: 1.15;
+}
+
+#planpal-compare-section .pp-smart-heading p {
+  margin: 0 auto 36px;
+  color: var(--pp-muted);
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+/* Cohort Grid */
+#planpal-compare-section .pp-cohort-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+#planpal-compare-section .pp-cohort-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 20px 28px;
+  background: var(--pp-card);
+  border: 2px solid hsl(214 22% 90%);
+  border-radius: var(--pp-radius-lg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--pp-shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+#planpal-compare-section .pp-cohort-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, hsl(155 42% 49% / 0) 0%, hsl(155 42% 49% / 0.03) 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#planpal-compare-section .pp-cohort-card:hover {
+  border-color: hsl(155 42% 72%);
+  box-shadow: var(--pp-shadow-md);
+  transform: translateY(-2px);
+}
+
+#planpal-compare-section .pp-cohort-card:hover::before {
+  opacity: 1;
+}
+
+#planpal-compare-section .pp-cohort-card.active {
+  border-color: var(--pp-green);
+  background: var(--pp-green-soft);
+  box-shadow: 0 0 0 3px var(--pp-green-glow), var(--pp-shadow-md);
+}
+
+#planpal-compare-section .pp-cohort-card.active::before {
+  opacity: 1;
+  background: linear-gradient(180deg, hsl(155 42% 49% / 0.02) 0%, hsl(155 42% 49% / 0.06) 100%);
+}
+
+#planpal-compare-section .pp-cohort-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: hsl(210 20% 96%);
+  color: var(--pp-navy);
+  transition: all 0.2s ease;
+}
+
+#planpal-compare-section .pp-cohort-card.active .pp-cohort-icon {
+  background: var(--pp-green);
+  color: white;
+}
+
+#planpal-compare-section .pp-cohort-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pp-navy);
+  letter-spacing: -0.01em;
+}
+
+/* Cohort Detail */
+#planpal-compare-section .pp-cohort-detail {
+  max-width: 600px;
+  margin: 28px auto 0;
+}
+
+#planpal-compare-section .pp-cohort-desc {
+  margin: 0 0 20px;
+  color: var(--pp-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#planpal-compare-section .pp-sub-question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-sub-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(210 30% 30%);
+}
+
+#planpal-compare-section .pp-sub-options {
+  display: flex;
+  gap: 10px;
+}
+
+#planpal-compare-section .pp-sub-btn {
+  border: 1.5px solid hsl(214 22% 86%);
+  background: var(--pp-card);
+  border-radius: var(--pp-radius-pill);
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pp-muted);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#planpal-compare-section .pp-sub-btn:hover {
+  border-color: hsl(155 42% 72%);
+  color: var(--pp-navy);
+}
+
+#planpal-compare-section .pp-sub-btn.active {
+  background: var(--pp-green);
+  color: white;
+  border-color: var(--pp-green);
+  box-shadow: 0 2px 8px hsl(155 42% 49% / 0.25);
+}
+
+/* ── Step eyebrow & locked finder ──────────────────────────── */
+#planpal-compare-section .pp-step-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pp-green-dark);
+  background: var(--pp-green-soft);
+  padding: 5px 12px;
+  border-radius: var(--pp-radius-pill);
+  margin-bottom: 12px;
+}
+
+#planpal-compare-section .pp-finder-locked-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 24px;
+  padding: 10px 16px;
+  background: hsl(38 92% 96%);
+  border: 1px solid hsl(38 80% 80%);
+  border-radius: var(--pp-radius-pill);
+  font-size: 13.5px;
+  color: hsl(28 60% 28%);
+}
+
+#planpal-compare-section .pp-link-btn {
+  background: none;
+  border: none;
+  color: var(--pp-green-dark);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+#planpal-compare-section .pp-cohort-grid.is-locked .pp-cohort-card.locked {
+  opacity: 0.55;
+  cursor: pointer;
+  background: hsl(210 25% 98%);
+}
+
+#planpal-compare-section .pp-cohort-grid.is-locked .pp-cohort-card.locked:hover {
+  opacity: 0.85;
+  border-color: hsl(155 42% 72%);
+  transform: none;
+}
+
+#planpal-compare-section .pp-cohort-lock {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsl(210 20% 92%);
+  color: hsl(213 18% 42%);
+  border-radius: 50%;
+}
+
+#planpal-compare-section .pp-results-heading {
+  margin: 36px 0 16px;
+  text-align: left;
+}
+#planpal-compare-section .pp-results-heading h3 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--pp-navy);
+  letter-spacing: -0.02em;
+}
+#planpal-compare-section .pp-results-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pp-muted);
+}
+
+#planpal-compare-section .pp-rec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: var(--pp-green-soft);
+  border-radius: var(--pp-radius-md);
+  border: 1px solid hsl(155 40% 82%);
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-rec-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: hsl(155 50% 30%);
+}
+
+#planpal-compare-section .pp-rec-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--pp-radius-pill);
+  transition: all 0.18s ease;
+}
+
+#planpal-compare-section .pp-rec-reset:hover {
+  color: var(--pp-navy);
+  background: hsl(210 20% 96%);
+}
+
+/* ── Recommendation Badges ─────────────────────────────────── */
+#planpal-compare-section .pp-plan-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#planpal-compare-section .pp-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--pp-radius-pill);
+  background: var(--pp-green-soft);
+  border: 1px solid hsl(155 40% 82%);
+  color: hsl(155 50% 30%);
+  font-size: 11.5px;
+  font-weight: 700;
+  width: fit-content;
+  letter-spacing: 0.01em;
+}
+
+#planpal-compare-section .pp-row-recommended {
+  background: hsl(155 40% 98%);
+}
+
+#planpal-compare-section .pp-row-recommended:hover {
+  background: hsl(155 40% 96%) !important;
+}
+
+/* Occom row styling */
+#planpal-compare-section .pp-row-occom td:first-child strong {
+  color: var(--pp-green-dark);
+}
+
+/* ── Existing Section Styles ───────────────────────────────── */
+#planpal-compare-section .pp-heading {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+#planpal-compare-section .pp-heading h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--pp-navy);
+}
+
+#planpal-compare-section .pp-heading p {
+  margin: 0;
+  color: var(--pp-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Filter Card */
+#planpal-compare-section .pp-filter-card {
+  background: var(--pp-card);
+  border: 1px solid hsl(214 22% 88%);
+  border-radius: var(--pp-radius-xl);
+  box-shadow: var(--pp-shadow);
+  padding: 24px 28px 28px;
+  margin: 0 auto 44px;
+}
+
+#planpal-compare-section .pp-filter-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+#planpal-compare-section .pp-field label {
+  display: block;
+  font-size: 13px;
+  color: var(--pp-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+#planpal-compare-section .pp-field select,
+#planpal-compare-section .pp-field input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid hsl(214 22% 88%);
+  border-radius: var(--pp-radius-md);
+  background: var(--pp-card);
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--pp-navy);
+  outline: none;
+  transition: 0.2s ease;
+}
+
+#planpal-compare-section .pp-field select:focus,
+#planpal-compare-section .pp-field input:focus {
+  border-color: hsl(155 42% 65%);
+  box-shadow: 0 0 0 3px var(--pp-green-glow);
+}
+
+#planpal-compare-section .pp-check-btn {
+  height: 52px;
+  border: none;
+  border-radius: var(--pp-radius-md);
+  padding: 0 28px;
+  background: var(--pp-green);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px hsl(155 42% 49% / 0.25);
+}
+
+#planpal-compare-section .pp-check-btn:hover {
+  background: var(--pp-green-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px hsl(155 42% 49% / 0.3);
+}
+
+#planpal-compare-section .pp-helper {
+  margin-top: 14px;
+  color: hsl(213 15% 64%);
+  font-size: 13px;
+}
+
+#planpal-compare-section .pp-status {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: hsl(210 30% 35%);
+}
+
+#planpal-compare-section .pp-status.show { display: block; }
+
+/* Toolbar */
+#planpal-compare-section .pp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-chip {
+  border: none;
+  background: var(--pp-chip);
+  color: var(--pp-muted);
+  border-radius: var(--pp-radius-pill);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#planpal-compare-section .pp-chip:hover {
+  background: hsl(155 30% 88%);
+  color: var(--pp-green-dark);
+}
+
+#planpal-compare-section .pp-chip.active {
+  background: var(--pp-green);
+  color: white;
+  box-shadow: 0 2px 8px hsl(155 42% 49% / 0.2);
+}
+
+#planpal-compare-section .pp-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#planpal-compare-section .pp-sort-btn {
+  border: none;
+  background: transparent;
+  color: var(--pp-muted);
+  padding: 8px 14px;
+  border-radius: var(--pp-radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#planpal-compare-section .pp-sort-btn:hover {
+  background: hsl(210 20% 94%);
+}
+
+#planpal-compare-section .pp-sort-btn.active {
+  background: var(--pp-green-soft);
+  color: var(--pp-green-dark);
+}
+
+/* Table */
+#planpal-compare-section .pp-table-wrap {
+  background: var(--pp-card);
+  border: 1px solid hsl(214 22% 88%);
+  border-radius: var(--pp-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--pp-shadow);
+}
+
+#planpal-compare-section table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#planpal-compare-section thead th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pp-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: hsl(210 20% 98%);
+  padding: 16px 18px;
+  border-bottom: 1px solid hsl(214 22% 90%);
+}
+
+#planpal-compare-section tbody td {
+  padding: 16px 18px;
+  border-top: 1px solid hsl(214 22% 93%);
+  vertical-align: middle;
+  font-size: 15px;
+  color: var(--pp-text);
+}
+
+#planpal-compare-section tbody tr {
+  transition: background 0.15s ease;
+}
+
+#planpal-compare-section tbody tr:hover {
+  background: hsl(210 20% 98%);
+}
+
+#planpal-compare-section .pp-plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--pp-radius-pill);
+  background: hsl(210 20% 95%);
+  color: var(--pp-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#planpal-compare-section .pp-price {
+  font-weight: 800;
+  color: var(--pp-navy);
+  font-size: 16px;
+}
+
+#planpal-compare-section .pp-price-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#planpal-compare-section .pp-price-promo {
+  font-weight: 800;
+  color: var(--pp-green-dark);
+  font-size: 16px;
+}
+
+#planpal-compare-section .pp-price-original {
+  font-weight: 500;
+  color: hsl(213 15% 64%);
+  font-size: 12px;
+  text-decoration: line-through;
+}
+
+#planpal-compare-section .pp-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+#planpal-compare-section .pp-stars {
+  letter-spacing: 1px;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-block;
+  background: linear-gradient(90deg, var(--pp-star) var(--fill, 100%), hsl(210 10% 85%) var(--fill, 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#planpal-compare-section .pp-compare-box {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--pp-green);
+  cursor: pointer;
+}
+
+#planpal-compare-section .pp-empty-cell {
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--pp-muted);
+}
+
+/* Compare Bar */
+#planpal-compare-section .pp-compare-bar {
+  position: sticky;
+  bottom: 16px;
+  margin-top: 24px;
+  background: var(--pp-navy);
+  color: white;
+  border-radius: var(--pp-radius-xl);
+  padding: 18px 22px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--pp-shadow-lg);
+  z-index: 10;
+}
+
+#planpal-compare-section .pp-compare-bar.show { display: flex; }
+
+#planpal-compare-section .pp-compare-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#planpal-compare-section .pp-mini-pill {
+  background: hsl(0 0% 100% / 0.12);
+  border-radius: var(--pp-radius-pill);
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+#planpal-compare-section .pp-compare-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#planpal-compare-section .pp-btn {
+  border: none;
+  border-radius: var(--pp-radius-pill);
+  padding: 10px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.18s ease;
+}
+
+#planpal-compare-section .pp-btn-primary {
+  background: var(--pp-green);
+  color: white;
+}
+
+#planpal-compare-section .pp-btn-primary:hover {
+  background: var(--pp-green-dark);
+}
+
+#planpal-compare-section .pp-btn-secondary {
+  background: hsl(0 0% 100% / 0.12);
+  color: white;
+}
+
+#planpal-compare-section .pp-btn-secondary:hover {
+  background: hsl(0 0% 100% / 0.18);
+}
+
+/* Modal */
+#planpal-compare-section .pp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: hsl(210 60% 10% / 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+
+#planpal-compare-section .pp-modal-backdrop.show { display: flex; }
+
+#planpal-compare-section .pp-modal {
+  width: min(1000px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--pp-card);
+  border-radius: 24px;
+  box-shadow: 0 32px 80px hsl(210 60% 10% / 0.25);
+  padding: 28px;
+}
+
+#planpal-compare-section .pp-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+#planpal-compare-section .pp-modal-head h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--pp-navy);
+}
+
+#planpal-compare-section .pp-close {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: hsl(210 20% 95%);
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#planpal-compare-section .pp-close:hover {
+  background: hsl(210 20% 90%);
+}
+
+#planpal-compare-section .pp-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border: 1px solid hsl(214 22% 90%);
+  border-radius: var(--pp-radius-md);
+}
+
+#planpal-compare-section .pp-compare-table th,
+#planpal-compare-section .pp-compare-table td {
+  padding: 14px 16px;
+  border-top: 1px solid hsl(214 22% 93%);
+  text-align: left;
+  vertical-align: top;
+}
+
+#planpal-compare-section .pp-compare-table th {
+  background: hsl(210 20% 98%);
+  font-weight: 700;
+  color: var(--pp-navy);
+  font-size: 14px;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  #planpal-compare-section .pp-filter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  #planpal-compare-section .pp-check-btn { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  #planpal-compare-section { padding: 24px 16px 80px; }
+
+  #planpal-compare-section .pp-smart-heading h2 { font-size: 26px; }
+  #planpal-compare-section .pp-heading h2 { font-size: 26px; }
+
+  #planpal-compare-section .pp-filter-grid { grid-template-columns: 1fr; }
+
+  #planpal-compare-section .pp-table-wrap { overflow-x: auto; }
+  #planpal-compare-section table { min-width: 840px; }
+
+  #planpal-compare-section .pp-compare-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #planpal-compare-section .pp-cohort-grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 400px;
+  }
+
+  #planpal-compare-section .pp-cohort-card {
+    padding: 24px 16px 20px;
+  }
+
+  #planpal-compare-section .pp-rec-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  #planpal-compare-section .pp-sub-question {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #planpal-compare-section .pp-chips { gap: 6px; }
+  #planpal-compare-section .pp-chip { padding: 8px 16px; font-size: 13px; }
+}
+
+@media (max-width: 480px) {
+  #planpal-compare-section .pp-cohort-grid {
+    grid-template-columns: 1fr 1fr;
+    max-width: 320px;
+    gap: 12px;
+  }
+
+  #planpal-compare-section .pp-cohort-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+}

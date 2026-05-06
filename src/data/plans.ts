@@ -1,0 +1,312 @@
+export interface Plan {
+  id: string;
+  provider: string;
+  planName: string;
+  speed: number;
+  price: number;
+  promoPrice?: number;
+  rating: number;
+  ratingCount: number;
+  technology: string;
+  badge?: string;
+  states: string[];
+  postcodes?: string[];
+  isOccom?: boolean;
+}
+
+// ── Occom Plans ──────────────────────────────────────────────
+// Source: https://occom.com.au/residential/nbn-plans/ (public pricing)
+// These should be updated from Occom's public website or a backend endpoint.
+export const occomPlans: Plan[] = [
+  {
+    id: "oc-1",
+    provider: "Occom",
+    planName: "Hyper 2000",
+    speed: 2000,
+    price: 185,
+    promoPrice: 165,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-2",
+    provider: "Occom",
+    planName: "Lightning 1000",
+    speed: 1000,
+    price: 115,
+    promoPrice: 105,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-3",
+    provider: "Occom",
+    planName: "Ultra 750",
+    speed: 750,
+    price: 98,
+    promoPrice: 93,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-4",
+    provider: "Occom",
+    planName: "Turbo 500",
+    speed: 500,
+    price: 90,
+    promoPrice: 85,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-5",
+    provider: "Occom",
+    planName: "Superfast 100",
+    speed: 100,
+    price: 90,
+    promoPrice: 80,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-6",
+    provider: "Occom",
+    planName: "Boost Plus 50",
+    speed: 50,
+    price: 85,
+    promoPrice: 75,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP/FTTN/HFC",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-7",
+    provider: "Occom",
+    planName: "Boost 25",
+    speed: 25,
+    price: 70,
+    promoPrice: 60,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP/FTTN/HFC",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+  {
+    id: "oc-8",
+    provider: "Occom",
+    planName: "Basic 12",
+    speed: 12,
+    price: 58,
+    promoPrice: 48,
+    rating: 4.9,
+    ratingCount: 13000,
+    technology: "FTTP/FTTN/HFC",
+    states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"],
+    isOccom: true,
+  },
+];
+
+// ── Competitor Plans (static sample data) ────────────────────
+export const competitorPlans: Plan[] = [
+  { id: "1", provider: "Superloop", planName: "Home Fast 100", speed: 100, price: 69, rating: 4.6, ratingCount: 2841, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "2", provider: "Aussie Broadband", planName: "Everyday 100", speed: 100, price: 79, rating: 4.5, ratingCount: 5120, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "3", provider: "Telstra", planName: "Essential Plus", speed: 50, price: 85, rating: 3.8, ratingCount: 12400, technology: "FTTP/FTTN/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "4", provider: "TPG", planName: "S Bundle", speed: 50, price: 60, rating: 3.5, ratingCount: 3200, technology: "FTTN/FTTB", states: ["NSW","VIC","QLD","SA","WA"] },
+  { id: "5", provider: "Optus", planName: "Internet Everyday", speed: 50, price: 75, rating: 3.6, ratingCount: 4100, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT"] },
+  { id: "6", provider: "Belong", planName: "Starter", speed: 25, price: 55, rating: 4.0, ratingCount: 1800, technology: "FTTN/FTTB", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "7", provider: "iiNet", planName: "iiNet 100", speed: 100, price: 75, rating: 3.9, ratingCount: 2900, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS"] },
+  { id: "8", provider: "Spintel", planName: "Superfast", speed: 250, price: 89, rating: 4.2, ratingCount: 960, technology: "FTTP", states: ["NSW","VIC","QLD","SA"] },
+  { id: "9", provider: "Tangerine", planName: "XL Speed Boost", speed: 250, price: 85, rating: 4.3, ratingCount: 1100, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT"] },
+  { id: "10", provider: "Vodafone", planName: "Superfast 100", speed: 100, price: 70, rating: 3.7, ratingCount: 2200, technology: "FTTP/HFC", states: ["NSW","VIC","QLD"] },
+  { id: "11", provider: "Exetel", planName: "Unlimited 50", speed: 50, price: 59, rating: 3.8, ratingCount: 1500, technology: "FTTN/FTTB", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "12", provider: "Superloop", planName: "Home Superfast 250", speed: 250, price: 89, rating: 4.6, ratingCount: 2841, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "13", provider: "Aussie Broadband", planName: "Superfast 250", speed: 250, price: 99, rating: 4.5, ratingCount: 5120, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "14", provider: "Telstra", planName: "Premium", speed: 500, price: 140, rating: 3.8, ratingCount: 12400, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "15", provider: "Superloop", planName: "Home Ultrafast 1000", speed: 1000, price: 109, rating: 4.6, ratingCount: 2841, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "16", provider: "Aussie Broadband", planName: "Ultrafast 1000", speed: 1000, price: 129, rating: 4.5, ratingCount: 5120, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "17", provider: "TPG", planName: "XL Bundle", speed: 100, price: 75, rating: 3.5, ratingCount: 3200, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA"] },
+  { id: "18", provider: "Belong", planName: "Fast", speed: 50, price: 65, rating: 4.0, ratingCount: 1800, technology: "FTTN/FTTB/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+  { id: "19", provider: "Tangerine", planName: "Standard Speed", speed: 25, price: 45, rating: 4.3, ratingCount: 1100, technology: "FTTN/FTTB", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT"] },
+  { id: "20", provider: "Exetel", planName: "Unlimited 100", speed: 100, price: 69, rating: 3.8, ratingCount: 1500, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
+];
+
+// ── Combined dataset ─────────────────────────────────────────
+export const plans: Plan[] = [...occomPlans, ...competitorPlans];
+
+// ── Placeholder fetch for production Occom data ──────────────
+// In production, replace this with a real API call or CMS fetch
+export async function fetchOccomPlans(): Promise<Plan[]> {
+  // TODO: Fetch from https://occom.com.au/residential/nbn-plans/ or a backend endpoint
+  return occomPlans;
+}
+
+// ── Cohort types ─────────────────────────────────────────────
+export type Cohort = "gaming" | "wfh" | "streaming" | "study";
+export type SubOption = string;
+
+export const cohortConfig: Record<Cohort, {
+  label: string;
+  icon: string;
+  description: string;
+  subQuestion: string;
+  subOptions: { label: string; value: SubOption }[];
+  badgeLabel: string;
+  secondaryBadges: string[];
+}> = {
+  gaming: {
+    label: "Gaming",
+    icon: "gaming",
+    description: "Low latency and high speeds for competitive and casual gaming.",
+    subQuestion: "What type of gamer are you?",
+    subOptions: [
+      { label: "Casual gaming", value: "casual" },
+      { label: "Competitive gaming", value: "competitive" },
+    ],
+    badgeLabel: "Best for Gaming",
+    secondaryBadges: ["Low-latency pick", "High-speed option"],
+  },
+  wfh: {
+    label: "Work From Home",
+    icon: "wfh",
+    description: "Reliable speeds for video calls, uploads, and multiple devices.",
+    subQuestion: "How many people work from home?",
+    subOptions: [
+      { label: "Solo use", value: "solo" },
+      { label: "Household use", value: "household" },
+    ],
+    badgeLabel: "Best for Work From Home",
+    secondaryBadges: ["Reliable for video calls", "Balanced performance"],
+  },
+  streaming: {
+    label: "Streaming",
+    icon: "streaming",
+    description: "Smooth 4K streaming across all your devices without buffering.",
+    subQuestion: "How many screens at once?",
+    subOptions: [
+      { label: "One screen", value: "one" },
+      { label: "Multiple screens", value: "multiple" },
+    ],
+    badgeLabel: "Great for Streaming",
+    secondaryBadges: ["Smooth multi-screen viewing", "Ideal for HD and 4K"],
+  },
+  study: {
+    label: "Study From Home",
+    icon: "study",
+    description: "Affordable and reliable for online classes and research.",
+    subQuestion: "What kind of study work?",
+    subOptions: [
+      { label: "Basic browsing & classes", value: "basic" },
+      { label: "Heavy downloads & projects", value: "heavy" },
+    ],
+    badgeLabel: "Best value for Study",
+    secondaryBadges: ["Reliable for classes", "Practical everyday pick"],
+  },
+};
+
+// ── Scoring engine ───────────────────────────────────────────
+export function scorePlan(plan: Plan, cohort: Cohort, subOption?: SubOption): number {
+  let score = 0;
+  const isFibreCapable = /FTTP|HFC/.test(plan.technology);
+
+  // Occom credibility boost: higher rating and strong reviews earn a modest advantage
+  if (plan.isOccom) {
+    score += 80; // trusted provider bump
+  }
+
+  switch (cohort) {
+    case "gaming":
+      score += plan.speed * 2;
+      if (isFibreCapable) score += 200;
+      score += plan.rating * 40;
+      if (plan.speed < 50) score -= 300;
+      if (subOption === "competitive") {
+        score += plan.speed * 1.5;
+        if (plan.speed >= 250) score += 300;
+      }
+      break;
+    case "wfh":
+      score += plan.rating * 60;
+      if (plan.speed >= 50 && plan.speed <= 250) score += 200;
+      if (plan.speed >= 100) score += 100;
+      if (isFibreCapable) score += 100;
+      if (subOption === "household") {
+        score += plan.speed * 1.2;
+        if (plan.speed >= 100) score += 200;
+      } else {
+        if (plan.speed >= 50) score += 150;
+      }
+      break;
+    case "streaming":
+      if (plan.speed >= 50) score += 200;
+      if (plan.speed >= 100) score += 150;
+      score += plan.rating * 30;
+      const effectivePrice = plan.promoPrice ?? plan.price;
+      score += (plan.speed / effectivePrice) * 100;
+      if (subOption === "multiple") {
+        if (plan.speed >= 100) score += 300;
+        score += plan.speed * 1.5;
+      } else {
+        if (plan.speed >= 50) score += 200;
+      }
+      break;
+    case "study":
+      const studyPrice = plan.promoPrice ?? plan.price;
+      score += (100 - studyPrice) * 3;
+      score += plan.rating * 40;
+      if (plan.speed >= 25) score += 100;
+      if (plan.speed >= 50) score += 50;
+      if (subOption === "heavy") {
+        if (plan.speed >= 100) score += 200;
+        score += plan.speed;
+      } else {
+        score += 100;
+      }
+      break;
+  }
+
+  return score;
+}
+
+export function getRecommendedIds(
+  planList: Plan[],
+  cohort: Cohort,
+  subOption?: SubOption,
+  topN = 5
+): Set<string> {
+  const scored = planList
+    .map((p) => ({ id: p.id, score: scorePlan(p, cohort, subOption) }))
+    .sort((a, b) => b.score - a.score);
+  return new Set(scored.slice(0, topN).map((s) => s.id));
+}
+
+export function rankPlans(
+  planList: Plan[],
+  cohort: Cohort,
+  subOption?: SubOption
+): Plan[] {
+  return [...planList].sort(
+    (a, b) => scorePlan(b, cohort, subOption) - scorePlan(a, cohort, subOption)
+  );
+}
+
+export function getDisplayPrice(plan: Plan): number {
+  return plan.promoPrice ?? plan.price;
+}
