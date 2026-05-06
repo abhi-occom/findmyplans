@@ -242,11 +242,9 @@ export default function PlanCompareSection() {
 
   const handleCohortSelect = (cohort: Cohort | null) => {
     setActiveCohort(cohort);
-    if (cohort && tableRef.current) {
-      setTimeout(() => {
-        tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 350);
-    }
+    // Don't auto-scroll to the table — let the user explore the cohort
+    // visualisation first. Scrolling happens once they pick a sub-option
+    // or click "See matched plans".
   };
 
   const handleReset = () => {
