@@ -1396,6 +1396,10 @@ body { color: var(--sw-text); }
   color: var(--sw-mint);
   text-decoration: none;
   align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   transition: gap 0.2s ease, color 0.2s ease;
 }
 .sw-jump-link:hover { gap: 10px; color: hsl(165 90% 75%); }
