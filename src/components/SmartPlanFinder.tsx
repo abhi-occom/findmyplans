@@ -312,9 +312,17 @@ export default function SmartPlanFinder({
                   </div>
                 </div>
 
-                <a className="sw-jump-link" href="#planpal-results">
+                <button
+                  type="button"
+                  className="sw-jump-link"
+                  onClick={() =>
+                    document
+                      .getElementById("planpal-results")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                >
                   See matched plans <ArrowRight size={14} />
-                </a>
+                </button>
               </div>
             </div>
           </motion.div>
