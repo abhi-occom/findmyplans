@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import WaveBackdrop from "./WaveBackdrop";
 
-export default function Hero({ onStart }: { onStart: () => void }) {
+export default function Hero({ onStart, started = false }: { onStart: () => void; started?: boolean }) {
   return (
     <header className="sw-hero">
       <WaveBackdrop />
@@ -42,7 +42,7 @@ export default function Hero({ onStart }: { onStart: () => void }) {
           transition={{ duration: 0.6, delay: 0.28 }}
         >
           <button className="sw-btn sw-btn-primary" onClick={onStart}>
-            Find my plan →
+            {started ? "Continue below ↓" : "Find my plan →"}
           </button>
         </motion.div>
 
