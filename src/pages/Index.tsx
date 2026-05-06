@@ -1,20 +1,27 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import PlanCompareSection from "@/components/PlanCompareSection";
 import LeadCaptureModal from "@/components/LeadCaptureModal";
 import Hero from "@/components/sidewave/Hero";
 
 const Index = () => {
   const compareRef = useRef<HTMLDivElement>(null);
+  const [started, setStarted] = useState(false);
+  const handleStart = () => {
+    setStarted(true);
+    requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        compareRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    });
+  };
   return (
     <div className="sw-root">
-      <Hero
-        onStart={() =>
-          compareRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-        }
-      />
-      <div ref={compareRef}>
-        <PlanCompareSection />
-      </div>
+      <Hero onStart={handleStart} started={started} />
+      {started && (
+        <div ref={compareRef}>
+          <PlanCompareSection />
+        </div>
+      )}
       <footer className="sw-footer">
         <div>
           <strong>sidewave · Compare</strong>
