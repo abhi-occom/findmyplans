@@ -1,6 +1,10 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Gamepad2, Monitor, Tv, BookOpen, MapPin, Lock } from "lucide-react";
 import { Cohort, cohortConfig, SubOption } from "@/data/plans";
+import PingRadar from "./sidewave/PingRadar";
+import UptimeMeter from "./sidewave/UptimeMeter";
+import BitrateScope from "./sidewave/BitrateScope";
+import MeshNetwork from "./sidewave/MeshNetwork";
 
 interface SmartPlanFinderProps {
   activeCohort: Cohort | null;
@@ -19,6 +23,29 @@ const cohortIcons: Record<Cohort, React.ReactNode> = {
   wfh: <Monitor size={28} strokeWidth={1.8} />,
   streaming: <Tv size={28} strokeWidth={1.8} />,
   study: <BookOpen size={28} strokeWidth={1.8} />,
+};
+
+const cohortFlourish: Record<Cohort, { node: React.ReactNode; caption: string; metric: string }> = {
+  gaming: {
+    node: <PingRadar size={260} />,
+    caption: "Live ping radar",
+    metric: "<8 ms · Sydney POP",
+  },
+  wfh: {
+    node: <UptimeMeter width={360} height={200} />,
+    caption: "Uptime & latency",
+    metric: "99.97% · 14 ms avg",
+  },
+  streaming: {
+    node: <BitrateScope width={360} height={200} />,
+    caption: "Bitrate & buffer health",
+    metric: "4K · 25 Mbps stable",
+  },
+  study: {
+    node: <MeshNetwork width={360} height={220} />,
+    caption: "Whole-home mesh",
+    metric: "6 devices · steady",
+  },
 };
 
 export default function SmartPlanFinder({
@@ -120,20 +147,32 @@ export default function SmartPlanFinder({
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
-            <p className="pp-cohort-desc">{activeConfig.description}</p>
-
-            <div className="pp-sub-question">
-              <span className="pp-sub-label">{activeConfig.subQuestion}</span>
-              <div className="pp-sub-options">
-                {activeConfig.subOptions.map((opt) => (
-                  <button
-                    key={opt.value}
-                    className={`pp-sub-btn ${subOption === opt.value ? "active" : ""}`}
-                    onClick={() => handleSubClick(opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            <div className="sw-cohort-stage">
+              <div className="sw-cohort-visual">
+                {activeCohort && cohortFlourish[activeCohort].node}
+                <div className="sw-cohort-meta">
+                  <span className="sw-cohort-caption">
+                    {activeCohort && cohortFlourish[activeCohort].caption}
+                  </span>
+                  <strong>{activeCohort && cohortFlourish[activeCohort].metric}</strong>
+                </div>
+              </div>
+              <div className="sw-cohort-text">
+                <p className="pp-cohort-desc">{activeConfig.description}</p>
+                <div className="pp-sub-question">
+                  <span className="pp-sub-label">{activeConfig.subQuestion}</span>
+                  <div className="pp-sub-options">
+                    {activeConfig.subOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        className={`pp-sub-btn ${subOption === opt.value ? "active" : ""}`}
+                        onClick={() => handleSubClick(opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </motion.div>
