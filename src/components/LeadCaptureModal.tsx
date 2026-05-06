@@ -135,6 +135,8 @@ const LeadCaptureModal = () => {
 
   const inputBase: React.CSSProperties = {
     borderColor: BORDER,
+    color: "hsl(210 60% 12%)",
+    background: "white",
     // @ts-expect-error css var
     "--tw-ring-color": "hsl(155 42% 49% / 0.3)",
   };
