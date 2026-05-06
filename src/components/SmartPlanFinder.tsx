@@ -172,7 +172,17 @@ export default function SmartPlanFinder({
   };
 
   const handleSubClick = (sub: SubOption) => {
-    onSelectSubOption(subOption === sub ? null : sub);
+    const next = subOption === sub ? null : sub;
+    onSelectSubOption(next);
+    if (next) {
+      // Smoothly reveal the matched plans after a beat — gives the
+      // visualisation a moment to update before the page moves.
+      window.setTimeout(() => {
+        document
+          .getElementById("planpal-results")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 480);
+    }
   };
 
   const activeConfig = activeCohort ? cohortConfig[activeCohort] : null;
