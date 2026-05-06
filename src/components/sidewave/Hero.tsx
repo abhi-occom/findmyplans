@@ -30,7 +30,7 @@ export default function Hero({ onStart }: { onStart: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.18 }}
         >
-          Compare every NBN plan available at your address — gaming, work,
+          Compare every ISP plan available at your address — gaming, work,
           streaming or study — surfaced by an AI that reads how you actually
           use the internet.
         </motion.p>
@@ -44,10 +44,6 @@ export default function Hero({ onStart }: { onStart: () => void }) {
           <button className="sw-btn sw-btn-primary" onClick={onStart}>
             Find my plan →
           </button>
-          <div className="sw-hero-meta">
-            <strong>4.9 ★</strong>
-            <span>13,000+ Aussie households matched</span>
-          </div>
         </motion.div>
 
         <motion.div
@@ -56,10 +52,20 @@ export default function Hero({ onStart }: { onStart: () => void }) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          <span>Occom</span>·<span>Superloop</span>·<span>Aussie Broadband</span>·
-          <span>Telstra</span>·<span>TPG</span>·<span>Optus</span>·
-          <span>iiNet</span>·<span>Tangerine</span>·<span>Belong</span>·
-          <span>Spintel</span>·<span>Vodafone</span>·<span>Exetel</span>
+          <div className="sw-marquee-track">
+            <span className="sw-marquee-lead">Occom</span>
+            <span>Superloop</span>
+            <span>Aussie Broadband</span>
+            <span>Telstra</span>
+            <span>TPG</span>
+            <span>Optus</span>
+            <span>iiNet</span>
+            <span>Tangerine</span>
+            <span>Belong</span>
+            <span>Spintel</span>
+            <span>Vodafone</span>
+            <span>Exetel</span>
+          </div>
         </motion.div>
       </div>
     </header>
