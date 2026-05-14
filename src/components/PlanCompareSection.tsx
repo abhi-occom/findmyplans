@@ -203,6 +203,7 @@ export default function PlanCompareSection() {
 
   const handleCheck = () => {
     const count = filteredPlans.length;
+    window.dispatchEvent(new CustomEvent("sw:open-lead-modal"));
     if (selectedAddress) {
       const tech = selectedAddress.networkType || selectedAddress.technologyType || "";
       const carrier = selectedAddress.carrier ? ` · ${selectedAddress.carrier}` : "";
