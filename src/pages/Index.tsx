@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import PlanCompareSection from "@/components/PlanCompareSection";
 import LeadCaptureModal from "@/components/LeadCaptureModal";
 import Hero from "@/components/sidewave/Hero";
+import { useT } from "@/i18n/LanguageContext";
 
 const Index = () => {
+  const { t } = useT();
   const compareRef = useRef<HTMLDivElement>(null);
   const [started, setStarted] = useState(false);
   const handleStart = () => {
@@ -24,10 +26,10 @@ const Index = () => {
       )}
       <footer className="sw-footer">
         <div>
-          <strong>sidewave · Compare</strong>
-          <span>Real-time AU NBN price match · Made in Australia 🇦🇺</span>
+          <strong>{t("footer.brand")}</strong>
+          <span>{t("footer.tag")}</span>
         </div>
-        <span className="sw-footer-meta">© {new Date().getFullYear()} · Independent comparison</span>
+        <span className="sw-footer-meta">{t("footer.meta", { year: new Date().getFullYear() })}</span>
       </footer>
       <LeadCaptureModal />
     </div>
