@@ -12,6 +12,8 @@ import {
   getDisplayPrice,
 } from "@/data/plans";
 import SmartPlanFinder from "./SmartPlanFinder";
+import { useT } from "@/i18n/LanguageContext";
+import { TKey } from "@/i18n/translations";
 
 const SPEED_FILTERS = [0, 25, 50, 100, 250, 500, 750, 1000];
 const STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
@@ -33,6 +35,13 @@ interface AddressResult {
 }
 
 export default function PlanCompareSection() {
+  const { t } = useT();
+  const cohortLabelKey: Record<Cohort, TKey> = {
+    gaming: "cohort.gaming",
+    wfh: "cohort.wfh",
+    streaming: "cohort.streaming",
+    study: "cohort.study",
+  };
   const [activeCohort, setActiveCohort] = useState<Cohort | null>(null);
   const [subOption, setSubOption] = useState<SubOption | null>(null);
   const [stateFilter, setStateFilter] = useState("");
@@ -64,12 +73,12 @@ export default function PlanCompareSection() {
     addressSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     const input = addressSectionRef.current?.querySelector("input");
     setTimeout(() => (input as HTMLInputElement | null)?.focus(), 350);
-    setStatusMsg("Add your address so we can match plans actually available to you.");
+    setStatusMsg(t("status.requestAddress"));
   };
 
   const handleBrowseWithoutAddress = () => {
     setBrowseWithoutAddress(true);
-    setStatusMsg("Browsing all plans nationally. Add an address anytime for accurate availability.");
+    setStatusMsg(t("status.browseNational"));
   };
 
   // Debounced address lookup against Occom address API
@@ -198,21 +207,26 @@ export default function PlanCompareSection() {
       const tech = selectedAddress.networkType || selectedAddress.technologyType || "";
       const carrier = selectedAddress.carrier ? ` · ${selectedAddress.carrier}` : "";
       setStatusMsg(
-        `${count} plan${count === 1 ? "" : "s"} available at ${
-          selectedAddress.shortAddress || selectedAddress.name
-        }${tech ? ` (${tech}${carrier})` : carrier}.`
+        t("status.availableAt", {
+          n: count,
+          s: count === 1 ? "" : "s",
+          addr: selectedAddress.shortAddress || selectedAddress.name,
+          tech: tech ? ` (${tech}${carrier})` : carrier,
+        })
       );
       return;
     }
     if (!stateFilter && !postcode && !suburb) {
-      setStatusMsg("Start typing your address above for the most accurate results.");
+      setStatusMsg(t("status.startTyping"));
       return;
     }
     const parts: string[] = [];
     if (stateFilter) parts.push(stateFilter);
     if (postcode) parts.push(postcode);
     if (suburb) parts.push(suburb);
-    setStatusMsg(`${count} plan${count === 1 ? "" : "s"} available in ${parts.join(", ")}.`);
+    setStatusMsg(
+      t("status.availableIn", { n: count, s: count === 1 ? "" : "s", where: parts.join(", ") })
+    );
   };
 
   const handleSelectAddress = (a: AddressResult) => {
@@ -225,7 +239,10 @@ export default function PlanCompareSection() {
     const tech = a.networkType || a.technologyType || "";
     const carrier = a.carrier ? ` · ${a.carrier}` : "";
     setStatusMsg(
-      `Confirmed: ${a.shortAddress || a.name}${tech ? ` (${tech}${carrier})` : carrier}.`
+      t("status.confirmed", {
+        addr: a.shortAddress || a.name,
+        tech: tech ? ` (${tech}${carrier})` : carrier,
+      })
     );
   };
 
@@ -267,18 +284,18 @@ export default function PlanCompareSection() {
     <section id="planpal-compare-section">
       <div className="pp-wrap">
         <div className="pp-heading">
-          <span className="pp-step-eyebrow">Step 1 · Your address</span>
-          <h2>Compare plans available at your home</h2>
-          <p>Enter your address first so we only show offers that can actually be installed for you.</p>
+          <span className="pp-step-eyebrow">{t("step1.eyebrow")}</span>
+          <h2>{t("step1.title")}</h2>
+          <p>{t("step1.body")}</p>
         </div>
 
         <div className="pp-filter-card" ref={addressSectionRef}>
           <div className="pp-field pp-field-address" ref={addressBoxRef}>
-            <label>Your address</label>
+            <label>{t("step1.address.label")}</label>
             <div className="pp-address-input-wrap" style={{ position: "relative" }}>
               <input
                 type="text"
-                placeholder="Start typing your street address, suburb or postcode…"
+                placeholder={t("step1.address.placeholder")}
                 value={addressQuery}
                 onChange={(e) => {
                   setAddressQuery(e.target.value);
@@ -298,7 +315,7 @@ export default function PlanCompareSection() {
                     color: "hsl(213 18% 52%)",
                   }}
                 >
-                  Searching…
+                  {t("step1.searching")}
                 </span>
               )}
               {addressOpen && addressResults.length > 0 && (
@@ -365,39 +382,37 @@ export default function PlanCompareSection() {
           </div>
           <div className="pp-filter-grid">
             <div className="pp-field">
-              <label>State</label>
+              <label>{t("step1.state")}</label>
               <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
-                <option value="">Select state</option>
+                <option value="">{t("step1.state.placeholder")}</option>
                 {STATES.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
             </div>
             <div className="pp-field">
-              <label>Postcode</label>
+              <label>{t("step1.postcode")}</label>
               <input
                 type="text"
-                placeholder="e.g. 2000"
+                placeholder={t("step1.postcode.ph")}
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value)}
               />
             </div>
             <div className="pp-field">
-              <label>Suburb</label>
+              <label>{t("step1.suburb")}</label>
               <input
                 type="text"
-                placeholder="e.g. Sydney"
+                placeholder={t("step1.suburb.ph")}
                 value={suburb}
                 onChange={(e) => setSuburb(e.target.value)}
               />
             </div>
             <button className="pp-check-btn" onClick={handleCheck}>
-              📍 Check Availability
+              {t("step1.check")}
             </button>
           </div>
-          <p className="pp-helper">
-            For maximum accuracy, search your address above. State/postcode/suburb act as a fallback.
-          </p>
+          <p className="pp-helper">{t("step1.helper")}</p>
           {statusMsg && <p className="pp-status show">{statusMsg}</p>}
         </div>
 
@@ -423,12 +438,12 @@ export default function PlanCompareSection() {
               transition={{ duration: 0.2 }}
             >
               <span className="pp-rec-label">
-                ✦ Recommended plans for {cohortConfig[activeCohort].label}
-                {addressLabel ? ` near ${addressLabel}` : ""}
+                {t("res.recFor", { cohort: t(cohortLabelKey[activeCohort]) })}
+                {addressLabel ? t("res.recNear", { addr: addressLabel }) : ""}
               </span>
               <button className="pp-rec-reset" onClick={handleReset}>
                 <RotateCcw size={14} />
-                Reset recommendations
+                {t("res.reset")}
               </button>
             </motion.div>
           )}
@@ -437,15 +452,15 @@ export default function PlanCompareSection() {
         <div className="pp-results-heading" id="planpal-results">
           <h3>
             {addressReady
-              ? `Plans available at ${addressLabel}`
+              ? t("res.titleAddr", { addr: addressLabel })
               : browseWithoutAddress
-              ? "All plans (national view)"
-              : "Plans in your area"}
+              ? t("res.titleNational")
+              : t("res.titleArea")}
           </h3>
           <p>
             {activeCohort
-              ? `Sorted for ${cohortConfig[activeCohort].label.toLowerCase()} use.`
-              : "Sort by price, speed or rating."}
+              ? t("res.subSorted", { cohort: t(cohortLabelKey[activeCohort]) })
+              : t("res.subDefault")}
           </p>
         </div>
 
@@ -457,19 +472,19 @@ export default function PlanCompareSection() {
                 className={`pp-chip ${speedFilter === s ? "active" : ""}`}
                 onClick={() => setSpeedFilter(s)}
               >
-                {s === 0 ? "All" : `${s} Mbps`}
+                {s === 0 ? t("res.all") : `${s} Mbps`}
               </button>
             ))}
           </div>
           <div className="pp-sort">
-            <span>Sort:</span>
+            <span>{t("res.sort")}</span>
             {(["price", "speed", "rating"] as const).map((key) => (
               <button
                 key={key}
                 className={`pp-sort-btn ${!activeCohort && sortBy === key ? "active" : ""}`}
                 onClick={() => { setSortBy(key); setActiveCohort(null); setSubOption(null); }}
               >
-                {key.charAt(0).toUpperCase() + key.slice(1)}
+                {t(`sort.${key}` as TKey)}
               </button>
             ))}
           </div>
@@ -479,19 +494,19 @@ export default function PlanCompareSection() {
           <table>
             <thead>
               <tr>
-                <th>Provider</th>
-                <th>Plan</th>
-                <th>Speed</th>
-                <th>Price</th>
-                <th>Google Rating</th>
-                <th>Compare</th>
+                <th>{t("tbl.provider")}</th>
+                <th>{t("tbl.plan")}</th>
+                <th>{t("tbl.speed")}</th>
+                <th>{t("tbl.price")}</th>
+                <th>{t("tbl.rating")}</th>
+                <th>{t("tbl.compare")}</th>
               </tr>
             </thead>
             <tbody>
               {sortedPlans.length === 0 && (
                 <tr>
                   <td colSpan={6} className="pp-empty-cell">
-                    No plans match your current filters.
+                    {t("tbl.empty")}
                   </td>
                 </tr>
               )}
@@ -559,7 +574,7 @@ export default function PlanCompareSection() {
 
         <div className={`pp-compare-bar ${compareIds.size > 0 ? "show" : ""}`}>
           <div>
-            <strong>Selected for comparison</strong>
+            <strong>{t("cmp.selected")}</strong>
             <div className="pp-compare-list">
               {comparePlans.map((p) => (
                 <span key={p.id} className="pp-mini-pill">
@@ -573,13 +588,13 @@ export default function PlanCompareSection() {
               className="pp-btn pp-btn-secondary"
               onClick={() => setCompareIds(new Set())}
             >
-              Clear
+              {t("cmp.clear")}
             </button>
             <button
               className="pp-btn pp-btn-primary"
               onClick={() => setModalOpen(true)}
             >
-              Compare now
+              {t("cmp.now")}
             </button>
           </div>
         </div>
@@ -591,7 +606,7 @@ export default function PlanCompareSection() {
       >
         <div className="pp-modal" onClick={(e) => e.stopPropagation()}>
           <div className="pp-modal-head">
-            <h3>Plan comparison</h3>
+            <h3>{t("cmp.modalTitle")}</h3>
             <button className="pp-close" onClick={() => setModalOpen(false)}>
               ×
             </button>
@@ -600,7 +615,7 @@ export default function PlanCompareSection() {
             <table className="pp-compare-table">
               <thead>
                 <tr>
-                  <th>Feature</th>
+                  <th>{t("cmp.feature")}</th>
                   {comparePlans.map((p) => (
                     <th key={p.id}>{p.provider}</th>
                   ))}
@@ -608,15 +623,15 @@ export default function PlanCompareSection() {
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Plan</strong></td>
+                  <td><strong>{t("tbl.plan")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.planName}</td>)}
                 </tr>
                 <tr>
-                  <td><strong>Speed</strong></td>
+                  <td><strong>{t("tbl.speed")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.speed} Mbps</td>)}
                 </tr>
                 <tr>
-                  <td><strong>Price</strong></td>
+                  <td><strong>{t("tbl.price")}</strong></td>
                   {comparePlans.map((p) => (
                     <td key={p.id}>
                       {p.promoPrice
@@ -627,11 +642,11 @@ export default function PlanCompareSection() {
                   ))}
                 </tr>
                 <tr>
-                  <td><strong>Technology</strong></td>
+                  <td><strong>{t("cmp.tech")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.technology}</td>)}
                 </tr>
                 <tr>
-                  <td><strong>Rating</strong></td>
+                  <td><strong>{t("tbl.rating")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.rating} ★ ({p.ratingCount.toLocaleString()})</td>)}
                 </tr>
               </tbody>
