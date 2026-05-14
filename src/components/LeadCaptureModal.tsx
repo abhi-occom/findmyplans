@@ -1,4 +1,5 @@
 import { useEffect, useState, FormEvent } from "react";
+import { useT } from "@/i18n/LanguageContext";
 
 type LeadPayload = {
   full_name: string;
@@ -37,6 +38,7 @@ const AU_PHONE_REGEX = /^(?:\+?61|0)[2-478](?:[ -]?\d){8}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const LeadCaptureModal = () => {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -91,12 +93,12 @@ const LeadCaptureModal = () => {
 
   const validate = () => {
     const next: typeof errors = {};
-    if (!fullName.trim()) next.name = "Please enter your full name.";
-    if (!email.trim()) next.email = "Email is required.";
-    else if (!EMAIL_REGEX.test(email.trim())) next.email = "Please enter a valid email.";
+    if (!fullName.trim()) next.name = t("lead.err.name");
+    if (!email.trim()) next.email = t("lead.err.emailReq");
+    else if (!EMAIL_REGEX.test(email.trim())) next.email = t("lead.err.emailBad");
     const cleaned = phone.replace(/\s|-/g, "");
-    if (!phone.trim()) next.phone = "Phone number is required.";
-    else if (!AU_PHONE_REGEX.test(cleaned)) next.phone = "Please enter a valid Australian phone number.";
+    if (!phone.trim()) next.phone = t("lead.err.phoneReq");
+    else if (!AU_PHONE_REGEX.test(cleaned)) next.phone = t("lead.err.phoneBad");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -125,7 +127,7 @@ const LeadCaptureModal = () => {
         }, 350);
       }, 1200);
     } catch {
-      setSubmitError("Something went wrong. Please try again.");
+      setSubmitError(t("lead.err.generic"));
     } finally {
       setSubmitting(false);
     }
@@ -180,7 +182,7 @@ const LeadCaptureModal = () => {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold" style={{ color: NAVY }}>
-                Thanks! Your personalised internet offer is ready.
+                {t("lead.success")}
               </h3>
             </div>
           ) : (
@@ -190,24 +192,24 @@ const LeadCaptureModal = () => {
                   className="mb-3 inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider"
                   style={{ background: GREEN_SOFT, color: GREEN_DARK }}
                 >
-                  Exclusive Access
+                  {t("lead.tag")}
                 </div>
                 <h2
                   id="lead-modal-title"
                   className="text-2xl font-bold leading-tight sm:text-[26px]"
                   style={{ color: NAVY }}
                 >
-                  Unlock Your Personalised Internet Offer
+                  {t("lead.title")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: MUTED }}>
-                  Enter your details to access Australia's first AI-powered real-time internet price-match tool.
+                  {t("lead.body")}
                 </p>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div>
                   <label htmlFor="lead-name" className="mb-1.5 block text-sm font-medium" style={{ color: NAVY }}>
-                    Full Name
+                    {t("lead.name")}
                   </label>
                   <input
                     id="lead-name"
@@ -217,14 +219,14 @@ const LeadCaptureModal = () => {
                     autoComplete="name"
                     className="w-full rounded-lg border px-4 py-3 text-base outline-none transition focus:ring-2"
                     style={{ ...inputBase, borderColor: errors.name ? DESTRUCTIVE : BORDER }}
-                    placeholder="Jane Smith"
+                    placeholder={t("lead.name.ph")}
                   />
                   {errors.name && <p className="mt-1 text-xs" style={{ color: DESTRUCTIVE }}>{errors.name}</p>}
                 </div>
 
                 <div>
                   <label htmlFor="lead-email" className="mb-1.5 block text-sm font-medium" style={{ color: NAVY }}>
-                    Email Address
+                    {t("lead.email")}
                   </label>
                   <input
                     id="lead-email"
@@ -234,14 +236,14 @@ const LeadCaptureModal = () => {
                     autoComplete="email"
                     className="w-full rounded-lg border px-4 py-3 text-base outline-none transition focus:ring-2"
                     style={{ ...inputBase, borderColor: errors.email ? DESTRUCTIVE : BORDER }}
-                    placeholder="jane@example.com"
+                    placeholder={t("lead.email.ph")}
                   />
                   {errors.email && <p className="mt-1 text-xs" style={{ color: DESTRUCTIVE }}>{errors.email}</p>}
                 </div>
 
                 <div>
                   <label htmlFor="lead-phone" className="mb-1.5 block text-sm font-medium" style={{ color: NAVY }}>
-                    Phone Number
+                    {t("lead.phone")}
                   </label>
                   <input
                     id="lead-phone"
@@ -251,7 +253,7 @@ const LeadCaptureModal = () => {
                     autoComplete="tel"
                     className="w-full rounded-lg border px-4 py-3 text-base outline-none transition focus:ring-2"
                     style={{ ...inputBase, borderColor: errors.phone ? DESTRUCTIVE : BORDER }}
-                    placeholder="04xx xxx xxx"
+                    placeholder={t("lead.phone.ph")}
                   />
                   {errors.phone && <p className="mt-1 text-xs" style={{ color: DESTRUCTIVE }}>{errors.phone}</p>}
                 </div>
@@ -274,11 +276,11 @@ const LeadCaptureModal = () => {
                     boxShadow: `0 8px 20px -6px hsl(210 60% 17% / 0.4)`,
                   }}
                 >
-                  {submitting ? "Submitting…" : "Continue to My Offer"}
+                  {submitting ? t("lead.submitting") : t("lead.submit")}
                 </button>
 
                 <p className="text-center text-xs leading-relaxed" style={{ color: MUTED }}>
-                  By continuing, you agree to be contacted about your personalised internet offer. Your details will be handled securely.
+                  {t("lead.consent")}
                 </p>
               </form>
             </>

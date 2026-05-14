@@ -5,6 +5,8 @@ import PingRadar from "./sidewave/PingRadar";
 import UptimeMeter from "./sidewave/UptimeMeter";
 import BitrateScope from "./sidewave/BitrateScope";
 import MeshNetwork from "./sidewave/MeshNetwork";
+import { useT } from "@/i18n/LanguageContext";
+import { TKey } from "@/i18n/translations";
 
 interface SmartPlanFinderProps {
   activeCohort: Cohort | null;
@@ -25,7 +27,7 @@ const cohortIcons: Record<Cohort, React.ReactNode> = {
   study: <BookOpen size={28} strokeWidth={1.8} />,
 };
 
-type Stat = { label: string; value: string };
+type Stat = { labelKey: TKey; valueKey?: TKey; value?: string };
 
 function renderFlourish(cohort: Cohort) {
   switch (cohort) {
@@ -41,106 +43,127 @@ function renderFlourish(cohort: Cohort) {
 }
 
 const cohortFlourish: Record<Cohort, {
-  caption: string;
-  headline: string;
-  variants: Record<string, { headline: string; stats: Stat[]; tag: string }>;
+  captionKey: TKey;
+  headlineKey: TKey;
+  variants: Record<string, { headlineKey: TKey; stats: Stat[]; tagKey: TKey }>;
 }> = {
   gaming: {
-    caption: "Live ping radar",
-    headline: "Sydney edge servers · 6 nodes online",
+    captionKey: "fl.gaming.caption",
+    headlineKey: "fl.gaming.headline",
     variants: {
       casual: {
-        tag: "Casual sessions",
-        headline: "Smooth co-op & weekend ranked",
+        tagKey: "fl.gaming.casual.tag",
+        headlineKey: "fl.gaming.casual.headline",
         stats: [
-          { label: "Target ping", value: "< 25 ms" },
-          { label: "Speed needed", value: "100 Mbps" },
-          { label: "Jitter", value: "stable" },
+          { labelKey: "stat.targetPing", value: "< 25 ms" },
+          { labelKey: "stat.speedNeeded", value: "100 Mbps" },
+          { labelKey: "stat.jitter", valueKey: "stat.stable" },
         ],
       },
       competitive: {
-        tag: "Competitive play",
-        headline: "Tournament-grade ping & jitter",
+        tagKey: "fl.gaming.competitive.tag",
+        headlineKey: "fl.gaming.competitive.headline",
         stats: [
-          { label: "Target ping", value: "< 8 ms" },
-          { label: "Speed needed", value: "250–1000 Mbps" },
-          { label: "Packet loss", value: "0.0%" },
+          { labelKey: "stat.targetPing", value: "< 8 ms" },
+          { labelKey: "stat.speedNeeded", value: "250–1000 Mbps" },
+          { labelKey: "stat.packetLoss", value: "0.0%" },
         ],
       },
     },
   },
   wfh: {
-    caption: "Uptime & latency monitor",
-    headline: "99.97% uptime · 14 ms avg latency",
+    captionKey: "fl.wfh.caption",
+    headlineKey: "fl.wfh.headline",
     variants: {
-      light: {
-        tag: "Email & docs",
-        headline: "Calls, docs and a bit of streaming",
+      solo: {
+        tagKey: "fl.wfh.light.tag",
+        headlineKey: "fl.wfh.light.headline",
         stats: [
-          { label: "Speed needed", value: "50–100 Mbps" },
-          { label: "Upload", value: "20 Mbps" },
-          { label: "Uptime", value: "99.9%" },
+          { labelKey: "stat.speedNeeded", value: "50–100 Mbps" },
+          { labelKey: "stat.upload", value: "20 Mbps" },
+          { labelKey: "stat.uptime", value: "99.9%" },
         ],
       },
-      heavy: {
-        tag: "Video calls all day",
-        headline: "Zoom-grade reliability, large uploads",
+      household: {
+        tagKey: "fl.wfh.heavy.tag",
+        headlineKey: "fl.wfh.heavy.headline",
         stats: [
-          { label: "Speed needed", value: "250+ Mbps" },
-          { label: "Upload", value: "40+ Mbps" },
-          { label: "Uptime", value: "99.97%" },
+          { labelKey: "stat.speedNeeded", value: "250+ Mbps" },
+          { labelKey: "stat.upload", value: "40+ Mbps" },
+          { labelKey: "stat.uptime", value: "99.97%" },
         ],
       },
     },
   },
   streaming: {
-    caption: "Bitrate & buffer health",
-    headline: "4K HDR · 25 Mbps stable",
+    captionKey: "fl.streaming.caption",
+    headlineKey: "fl.streaming.headline",
     variants: {
-      hd: {
-        tag: "HD streaming",
-        headline: "Netflix, Stan, Kayo in HD",
+      one: {
+        tagKey: "fl.streaming.hd.tag",
+        headlineKey: "fl.streaming.hd.headline",
         stats: [
-          { label: "Per stream", value: "5 Mbps" },
-          { label: "Plan", value: "50 Mbps" },
-          { label: "Buffer", value: "instant" },
+          { labelKey: "stat.perStream", value: "5 Mbps" },
+          { labelKey: "stat.plan", value: "50 Mbps" },
+          { labelKey: "stat.buffer", valueKey: "stat.instant" },
         ],
       },
-      "4k": {
-        tag: "4K · multi-room",
-        headline: "4K HDR across the household",
+      multiple: {
+        tagKey: "fl.streaming.4k.tag",
+        headlineKey: "fl.streaming.4k.headline",
         stats: [
-          { label: "Per stream", value: "25 Mbps" },
-          { label: "Plan", value: "100–250 Mbps" },
-          { label: "Buffer", value: "instant" },
+          { labelKey: "stat.perStream", value: "25 Mbps" },
+          { labelKey: "stat.plan", value: "100–250 Mbps" },
+          { labelKey: "stat.buffer", valueKey: "stat.instant" },
         ],
       },
     },
   },
   study: {
-    caption: "Whole-home mesh",
-    headline: "6 devices online · steady",
+    captionKey: "fl.study.caption",
+    headlineKey: "fl.study.headline",
     variants: {
-      "1-2": {
-        tag: "Studio / couple",
-        headline: "1–2 devices, light streaming",
+      basic: {
+        tagKey: "fl.study.12.tag",
+        headlineKey: "fl.study.12.headline",
         stats: [
-          { label: "Speed needed", value: "50 Mbps" },
-          { label: "Devices", value: "1–2" },
-          { label: "Setup", value: "single AP" },
+          { labelKey: "stat.speedNeeded", value: "50 Mbps" },
+          { labelKey: "stat.devices", value: "1–2" },
+          { labelKey: "stat.setup", valueKey: "stat.singleAP" },
         ],
       },
-      "3+": {
-        tag: "Family of 3+",
-        headline: "Lots of devices, peak-hour proof",
+      heavy: {
+        tagKey: "fl.study.3.tag",
+        headlineKey: "fl.study.3.headline",
         stats: [
-          { label: "Speed needed", value: "100–250 Mbps" },
-          { label: "Devices", value: "6–12" },
-          { label: "Setup", value: "mesh-ready" },
+          { labelKey: "stat.speedNeeded", value: "100–250 Mbps" },
+          { labelKey: "stat.devices", value: "6–12" },
+          { labelKey: "stat.setup", valueKey: "stat.meshReady" },
         ],
       },
     },
   },
+};
+
+const cohortLabelKey: Record<Cohort, TKey> = {
+  gaming: "cohort.gaming",
+  wfh: "cohort.wfh",
+  streaming: "cohort.streaming",
+  study: "cohort.study",
+};
+
+const subQuestionKey: Record<Cohort, TKey> = {
+  gaming: "sub.gaming.q",
+  wfh: "sub.wfh.q",
+  streaming: "sub.streaming.q",
+  study: "sub.study.q",
+};
+
+const subOptionLabelKey: Record<Cohort, Record<string, TKey>> = {
+  gaming: { casual: "sub.gaming.casual", competitive: "sub.gaming.competitive" },
+  wfh: { solo: "sub.wfh.solo", household: "sub.wfh.household" },
+  streaming: { one: "sub.streaming.one", multiple: "sub.streaming.multiple" },
+  study: { basic: "sub.study.basic", heavy: "sub.study.heavy" },
 };
 
 export default function SmartPlanFinder({
@@ -154,6 +177,7 @@ export default function SmartPlanFinder({
   onBrowseWithoutAddress,
   browseWithoutAddress,
 }: SmartPlanFinderProps) {
+  const { t } = useT();
   const cohorts = Object.entries(cohortConfig) as [Cohort, typeof cohortConfig[Cohort]][];
   const unlocked = addressReady || browseWithoutAddress;
 
@@ -194,14 +218,14 @@ export default function SmartPlanFinder({
   return (
     <div className="pp-smart-finder">
       <div className="pp-smart-heading">
-        <span className="pp-smart-eyebrow">Step 2 · Smart Plan Finder</span>
-        <h2>How do you use the internet most?</h2>
+        <span className="pp-smart-eyebrow">{t("step2.eyebrow")}</span>
+        <h2>{t("step2.title")}</h2>
         <p>
           {addressReady
-            ? `We'll match recommendations to plans available at ${addressLabel ?? "your address"}.`
+            ? t("step2.body.ready", { addr: addressLabel ?? "" })
             : browseWithoutAddress
-            ? "Browsing all plans nationally. Add an address anytime for accurate availability."
-            : "Pick a use case below — we'll prompt you for an address so results stay accurate."}
+            ? t("step2.body.browse")
+            : t("step2.body.locked")}
         </p>
       </div>
 
@@ -213,9 +237,9 @@ export default function SmartPlanFinder({
           transition={{ duration: 0.25 }}
         >
           <MapPin size={16} />
-          <span>Add your address above to unlock personalised recommendations.</span>
+          <span>{t("step2.locked.banner")}</span>
           <button type="button" className="pp-link-btn" onClick={onBrowseWithoutAddress}>
-            Or browse all plans
+            {t("step2.locked.browse")}
           </button>
         </motion.div>
       )}
@@ -241,7 +265,7 @@ export default function SmartPlanFinder({
               </span>
             )}
             <span className="pp-cohort-icon">{cohortIcons[key]}</span>
-            <span className="pp-cohort-label">{config.label}</span>
+            <span className="pp-cohort-label">{t(cohortLabelKey[key])}</span>
           </motion.button>
         ))}
       </div>
@@ -264,9 +288,9 @@ export default function SmartPlanFinder({
                 </div>
                 <div className="sw-cohort-meta">
                   <span className="sw-cohort-caption">
-                    <Sparkles size={12} /> {flourish?.caption}
+                    <Sparkles size={12} /> {flourish ? t(flourish.captionKey) : ""}
                   </span>
-                  <strong>{flourish?.headline}</strong>
+                  <strong>{flourish ? t(flourish.headlineKey) : ""}</strong>
                 </div>
               </div>
               <div className="sw-cohort-text">
@@ -279,17 +303,17 @@ export default function SmartPlanFinder({
                     transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
                   >
                     {activeVariant && (
-                      <span className="sw-variant-tag">{activeVariant.tag}</span>
+                      <span className="sw-variant-tag">{t(activeVariant.tagKey)}</span>
                     )}
                     <h4 className="sw-variant-headline">
-                      {activeVariant?.headline ?? activeConfig.description}
+                      {activeVariant ? t(activeVariant.headlineKey) : activeConfig.description}
                     </h4>
                     {activeVariant && (
                       <ul className="sw-stat-grid">
                         {activeVariant.stats.map((s) => (
-                          <li key={s.label}>
-                            <span>{s.label}</span>
-                            <strong>{s.value}</strong>
+                          <li key={s.labelKey}>
+                            <span>{t(s.labelKey)}</span>
+                            <strong>{s.valueKey ? t(s.valueKey) : s.value}</strong>
                           </li>
                         ))}
                       </ul>
@@ -298,7 +322,7 @@ export default function SmartPlanFinder({
                 </AnimatePresence>
 
                 <div className="pp-sub-question sw-sub-question">
-                  <span className="pp-sub-label">{activeConfig.subQuestion}</span>
+                  <span className="pp-sub-label">{activeCohort && t(subQuestionKey[activeCohort])}</span>
                   <div className="pp-sub-options">
                     {activeConfig.subOptions.map((opt) => (
                       <button
@@ -306,7 +330,9 @@ export default function SmartPlanFinder({
                         className={`pp-sub-btn ${subOption === opt.value ? "active" : ""}`}
                         onClick={() => handleSubClick(opt.value)}
                       >
-                        {opt.label}
+                        {activeCohort
+                          ? t(subOptionLabelKey[activeCohort][opt.value] ?? ("cohort.gaming" as TKey))
+                          : opt.label}
                       </button>
                     ))}
                   </div>
@@ -321,7 +347,7 @@ export default function SmartPlanFinder({
                       ?.scrollIntoView({ behavior: "smooth", block: "start" })
                   }
                 >
-                  See matched plans <ArrowRight size={14} />
+                  {t("step2.jump")} <ArrowRight size={14} />
                 </button>
               </div>
             </div>
