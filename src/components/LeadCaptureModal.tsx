@@ -52,41 +52,13 @@ const LeadCaptureModal = () => {
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
 
-    let triggered = false;
-    let delayTimer: number | undefined;
-    const trigger = () => {
-      if (triggered) return;
-      triggered = true;
-      cleanup();
-      // Soft delay before showing modal so it doesn't feel intrusive
-      delayTimer = window.setTimeout(() => {
-        setOpen(true);
-        document.body.style.overflow = "hidden";
-      }, 6000);
+    const onTrigger = () => {
+      setOpen(true);
+      document.body.style.overflow = "hidden";
     };
-
-    const events: Array<keyof WindowEventMap> = [
-      "scroll",
-      "wheel",
-      "touchstart",
-      "touchmove",
-      "keydown",
-      "mousedown",
-      "click",
-    ];
-    const opts: AddEventListenerOptions = { passive: true };
-    events.forEach((ev) => window.addEventListener(ev, trigger, opts));
-    // Fallback: open after 45s of inactivity so the lead is still captured
-    const fallback = window.setTimeout(trigger, 45000);
-
-    function cleanup() {
-      events.forEach((ev) => window.removeEventListener(ev, trigger));
-      window.clearTimeout(fallback);
-    }
-
+    window.addEventListener("sw:open-lead-modal", onTrigger);
     return () => {
-      cleanup();
-      if (delayTimer) window.clearTimeout(delayTimer);
+      window.removeEventListener("sw:open-lead-modal", onTrigger);
       document.body.style.overflow = "";
     };
   }, []);
