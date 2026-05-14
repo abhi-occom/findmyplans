@@ -1502,6 +1502,22 @@ body { color: var(--sw-text); }
 }
 .sw-footer strong { color: var(--sw-text); margin-right: 12px; letter-spacing: -0.01em; }
 .sw-footer-meta { font-size: 12px; }
+.sw-footer-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.sw-footer-left strong { margin-right: 0; }
+.sw-footer-tag { color: var(--sw-muted); }
+.sw-powered-footer {
+  padding-left: 16px;
+  border-left: 1px solid var(--sw-border-soft);
+  margin-left: 4px;
+}
+@media (max-width: 560px) {
+  .sw-powered-footer { border-left: none; padding-left: 0; margin-left: 0; }
+}
 
 /* Soft custom anims used by lead modal */
 @keyframes soft-fade-in { from { opacity: 0 } to { opacity: 1 } }
