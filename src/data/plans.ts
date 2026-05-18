@@ -12,6 +12,29 @@ export interface Plan {
   states: string[];
   postcodes?: string[];
   isOccom?: boolean;
+  url?: string;
+}
+
+// ── Provider activation URLs ─────────────────────────────────
+// Public sign-up / plan pages for each ISP. Used by the "Activate Plan"
+// button in the comparison table.
+export const providerUrls: Record<string, string> = {
+  Occom: "https://occom.com.au/residential/nbn-plans/",
+  Superloop: "https://www.superloop.com/internet/nbn-plans",
+  "Aussie Broadband": "https://www.aussiebroadband.com.au/internet/nbn-plans/",
+  Telstra: "https://www.telstra.com.au/internet/nbn",
+  TPG: "https://www.tpg.com.au/nbn",
+  Optus: "https://www.optus.com.au/broadband-nbn/nbn-plans",
+  Belong: "https://www.belong.com.au/internet/nbn-plans",
+  iiNet: "https://www.iinet.net.au/internet-products/broadband/nbn/",
+  Spintel: "https://www.spintel.net.au/nbn",
+  Tangerine: "https://www.tangerinetelecom.com.au/nbn-plans",
+  Vodafone: "https://www.vodafone.com.au/internet/nbn-plans",
+  Exetel: "https://www.exetel.com.au/internet/nbn",
+};
+
+export function getPlanUrl(plan: Plan): string {
+  return plan.url ?? providerUrls[plan.provider] ?? "#";
 }
 
 // ── Occom Plans ──────────────────────────────────────────────

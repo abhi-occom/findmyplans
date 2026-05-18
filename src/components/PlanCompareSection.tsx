@@ -10,6 +10,7 @@ import {
   rankPlans,
   getRecommendedIds,
   getDisplayPrice,
+  getPlanUrl,
 } from "@/data/plans";
 import SmartPlanFinder from "./SmartPlanFinder";
 import { useT } from "@/i18n/LanguageContext";
@@ -522,13 +523,14 @@ export default function PlanCompareSection() {
                 <th>{t("tbl.speed")}</th>
                 <th>{t("tbl.price")}</th>
                 <th>{t("tbl.rating")}</th>
+                <th>{t("tbl.activate")}</th>
                 <th>{t("tbl.compare")}</th>
               </tr>
             </thead>
             <tbody>
               {sortedPlans.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="pp-empty-cell">
+                  <td colSpan={7} className="pp-empty-cell">
                     {t("tbl.empty")}
                   </td>
                 </tr>
@@ -580,6 +582,16 @@ export default function PlanCompareSection() {
                         <span>{plan.rating}</span>
                       </div>
                       <div className="pp-rating-count">{plan.ratingCount.toLocaleString()} reviews</div>
+                    </td>
+                    <td>
+                      <a
+                        className={`pp-activate-btn ${plan.isOccom ? "pp-activate-occom" : ""}`}
+                        href={getPlanUrl(plan)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t("tbl.activate")}
+                      </a>
                     </td>
                     <td>
                       <input
@@ -674,6 +686,21 @@ export default function PlanCompareSection() {
                 <tr>
                   <td><strong>{t("tbl.rating")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.rating} ★ ({p.ratingCount.toLocaleString()})</td>)}
+                </tr>
+                <tr>
+                  <td><strong>{t("tbl.activate")}</strong></td>
+                  {comparePlans.map((p) => (
+                    <td key={p.id}>
+                      <a
+                        className={`pp-activate-btn ${p.isOccom ? "pp-activate-occom" : ""}`}
+                        href={getPlanUrl(p)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t("tbl.activate")}
+                      </a>
+                    </td>
+                  ))}
                 </tr>
               </tbody>
             </table>
