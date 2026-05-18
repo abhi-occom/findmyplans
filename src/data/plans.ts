@@ -52,11 +52,68 @@ function normaliseCarrier(carrier?: string | null): string | null {
   return null;
 }
 
-export function getPlanUrl(plan: Plan, carrier?: string | null): string {
+// Address payload from the address API; we pass-through all fields as URL
+// params so the Occom site can prefill its qualification + checkout flow.
+export interface AddressLike {
+  name?: string;
+  shortAddress?: string;
+  postcode?: string;
+  stateTerritoryCode?: string;
+  localityName?: string;
+  networkType?: string;
+  technologyType?: string;
+  carrier?: string;
+  [key: string]: unknown;
+}
+
+function buildOccomQuery(address?: AddressLike | null): string {
+  if (!address) return "";
+  const fullAddress = (address.name || address.shortAddress || "").toString();
+  const network = (address.networkType || address.technologyType || "").toString().toUpperCase();
+  const params: Record<string, string> = {
+    "search-address": fullAddress,
+    carrier: (address.carrier || "").toString(),
+    code: (address.postcode || "").toString(),
+    suburb: (address.localityName || "").toString(),
+    state: (address.stateTerritoryCode || "").toString(),
+    sAddress: (address.shortAddress || fullAddress).toString(),
+    isFttp: network.includes("FTTP") ? "Y" : "N",
+    networkType: network,
+    promoCode: "",
+    capacity: "",
+    ndc: "FALSE",
+    reason: "",
+    project: "",
+  };
+  // Merge any additional raw fields from the address API response so nothing
+  // is lost — known keys above take precedence.
+  for (const [k, v] of Object.entries(address)) {
+    if (k in params) continue;
+    if (v == null) continue;
+    if (typeof v === "object") continue;
+    params[k] = String(v);
+  }
+  const qs = new URLSearchParams(params).toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function getPlanUrl(
+  plan: Plan,
+  carrierOrAddress?: string | AddressLike | null
+): string {
+  const address: AddressLike | null =
+    carrierOrAddress && typeof carrierOrAddress === "object"
+      ? (carrierOrAddress as AddressLike)
+      : null;
+  const carrier =
+    typeof carrierOrAddress === "string"
+      ? carrierOrAddress
+      : address?.carrier || address?.networkType || address?.technologyType || null;
+
   if (plan.isOccom) {
     const net = normaliseCarrier(carrier);
-    if (net && occomNetworkUrls[net]) return occomNetworkUrls[net];
-    return occomNetworkUrls.NBN;
+    const base = (net && occomNetworkUrls[net]) || occomNetworkUrls.NBN;
+    return `${base}${buildOccomQuery(address)}`;
   }
   return plan.url ?? providerUrls[plan.provider] ?? "#";
 }
