@@ -1,16 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { translations, Lang, TKey } from "./translations";
-
-type Vars = Record<string, string | number | undefined | null>;
-
-interface Ctx {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-  t: (key: TKey, vars?: Vars) => string;
-}
-
-const LanguageContext = createContext<Ctx | null>(null);
-const STORAGE_KEY = "sw_lang";
+import { LanguageContext, LANG_STORAGE_KEY, Vars } from "./language-context";
 
 function format(template: string, vars?: Vars): string {
   if (!vars) return template;
@@ -23,7 +13,7 @@ function format(template: string, vars?: Vars): string {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     if (typeof window === "undefined") return "en";
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(LANG_STORAGE_KEY);
     return stored === "zh" || stored === "en" ? stored : "en";
   });
 
@@ -34,7 +24,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     try {
-      localStorage.setItem(STORAGE_KEY, l);
+      localStorage.setItem(LANG_STORAGE_KEY, l);
     } catch {
       // ignore
     }
