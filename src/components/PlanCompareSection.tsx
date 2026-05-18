@@ -33,6 +33,7 @@ interface AddressResult {
   networkType?: string;
   technologyType?: string;
   carrier?: string;
+  [key: string]: unknown;
 }
 
 export default function PlanCompareSection() {
