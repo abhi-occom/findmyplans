@@ -131,6 +131,7 @@ export const translations = {
     "tbl.price": "Price",
     "tbl.rating": "Google Rating",
     "tbl.compare": "Compare",
+    "tbl.activate": "Activate Plan",
     "tbl.empty": "No plans match your current filters.",
 
     // Compare bar / modal
