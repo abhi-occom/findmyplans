@@ -28,7 +28,7 @@ const Index = () => {
         <div className="sw-footer-left">
           <strong>{t("footer.brand")}</strong>
           <span className="sw-footer-tag">{t("footer.tag")}</span>
-          <span className="sw-powered sw-powered-footer">Powered by <strong>Occom</strong></span>
+          <span className="sw-powered sw-powered-footer">{t("powered.prefix")}<strong>{t("powered.brand")}</strong></span>
         </div>
         <span className="sw-footer-meta">{t("footer.meta", { year: new Date().getFullYear() })}</span>
       </footer>
