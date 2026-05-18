@@ -41,6 +41,10 @@ export const translations = {
       "Add your address above to unlock personalised recommendations.",
     "step2.locked.browse": "Or browse all plans",
     "step2.jump": "See matched plans",
+    "step2.lockedTitle": "Your personalised plan match is one step away",
+    "step2.lockedBody":
+      "Check availability above and tell us where to send your match — we'll instantly unlock your tailored recommendations, comparison table and Smart Plan Finder.",
+    "step2.lockedHint": "Step 2 unlocks after you check availability",
 
     // Cohort labels
     "cohort.gaming": "Gaming",
@@ -212,6 +216,10 @@ export const translations = {
     "step2.locked.banner": "请在上方添加你的地址,解锁个性化推荐。",
     "step2.locked.browse": "或浏览所有套餐",
     "step2.jump": "查看匹配套餐",
+    "step2.lockedTitle": "你的专属套餐推荐即将解锁",
+    "step2.lockedBody":
+      "请在上方查询可用性并留下联系方式 —— 我们会立即为你解锁定制推荐、对比表和智能套餐推荐。",
+    "step2.lockedHint": "完成可用性查询后将解锁第二步",
 
     "cohort.gaming": "游戏",
     "cohort.wfh": "居家办公",
