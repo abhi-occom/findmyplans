@@ -436,14 +436,6 @@ export default function PlanCompareSection() {
           {statusMsg && <p className="pp-status show">{statusMsg}</p>}
         </div>
 
-        {!step2Unlocked && (
-          <div className="pp-locked-teaser" aria-hidden="true">
-            <div className="pp-locked-badge">{t("step2.lockedHint")}</div>
-            <h3>{t("step2.lockedTitle")}</h3>
-            <p>{t("step2.lockedBody")}</p>
-          </div>
-        )}
-
         {step2Unlocked && <div ref={step2Ref} />}
         {step2Unlocked && (
         <>
