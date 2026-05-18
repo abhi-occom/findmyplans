@@ -591,7 +591,7 @@ export default function PlanCompareSection() {
                     <td>
                       <a
                         className={`pp-activate-btn ${plan.isOccom ? "pp-activate-occom" : ""}`}
-                        href={getPlanUrl(plan, addressCarrier)}
+                       href={getPlanUrl(plan, selectedAddress ?? addressCarrier)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -698,7 +698,7 @@ export default function PlanCompareSection() {
                     <td key={p.id}>
                       <a
                         className={`pp-activate-btn ${p.isOccom ? "pp-activate-occom" : ""}`}
-                        href={getPlanUrl(p, addressCarrier)}
+                       href={getPlanUrl(p, selectedAddress ?? addressCarrier)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
