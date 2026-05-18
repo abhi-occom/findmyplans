@@ -68,33 +68,44 @@ export interface AddressLike {
 
 function buildOccomQuery(address?: AddressLike | null): string {
   if (!address) return "";
-  const fullAddress = (address.name || address.shortAddress || "").toString();
-  const network = (address.networkType || address.technologyType || "").toString().toUpperCase();
-  const params: Record<string, string> = {
-    "search-address": fullAddress,
-    carrier: (address.carrier || "").toString(),
-    code: (address.postcode || "").toString(),
-    suburb: (address.localityName || "").toString(),
-    state: (address.stateTerritoryCode || "").toString(),
-    sAddress: (address.shortAddress || fullAddress).toString(),
-    isFttp: network.includes("FTTP") ? "Y" : "N",
-    networkType: network,
-    promoCode: "",
-    capacity: "",
-    ndc: "FALSE",
-    reason: "",
-    project: "",
-  };
-  // Merge any additional raw fields from the address API response so nothing
-  // is lost — known keys above take precedence.
-  for (const [k, v] of Object.entries(address)) {
-    if (k in params) continue;
-    if (v == null) continue;
-    if (typeof v === "object") continue;
-    params[k] = String(v);
-  }
-  const qs = new URLSearchParams(params).toString();
-  return qs ? `?${qs}` : "";
+  const shortAddr = (address.shortAddress || address.name || "").toString();
+  const suburb = (address.localityName || "").toString();
+  const state = (address.stateTerritoryCode || "").toString();
+  const code = (address.postcode || "").toString();
+  const network = (address.networkType || address.technologyType || "")
+    .toString()
+    .toUpperCase();
+  const carrier = (address.carrier || "").toString().toUpperCase();
+
+  // search-address: shortAddress (commas stripped) + suburb + state + postcode
+  const searchAddress = [shortAddr.replace(/,/g, ""), suburb, state, code]
+    .filter(Boolean)
+    .join(" ");
+
+  // isFttp = Y only when the line is on an Occom-owned FTTP network
+  // (OptiComm / SUPA). NBN FTTP stays N to match Occom's URL convention.
+  const isFttp = /OPTICOMM|SUPA/.test(carrier) ? "Y" : "N";
+
+  // Preserve key order to match Occom's expected URL signature exactly.
+  const ordered: [string, string][] = [
+    ["search-address", searchAddress],
+    ["carrier", carrier],
+    ["code", code],
+    ["suburb", suburb],
+    ["state", state],
+    ["sAddress", shortAddr],
+    ["isFttp", isFttp],
+    ["networkType", network],
+    ["promoCode", ""],
+    ["capacity", ""],
+    ["ndc", "FALSE"],
+    ["reason", ""],
+    ["project", ""],
+  ];
+  const qs = ordered
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
+  return `?${qs}`;
 }
 
 export function getPlanUrl(
