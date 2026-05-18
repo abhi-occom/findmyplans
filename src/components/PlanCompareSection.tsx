@@ -84,6 +84,11 @@ export default function PlanCompareSection() {
   const addressBoxRef = useRef<HTMLDivElement>(null);
   const addressSectionRef = useRef<HTMLDivElement>(null);
 
+  const addressCarrier = selectedAddress?.carrier
+    || selectedAddress?.networkType
+    || selectedAddress?.technologyType
+    || null;
+
   const addressReady = !!selectedAddress;
   const addressLabel = selectedAddress
     ? selectedAddress.shortAddress || selectedAddress.name
@@ -586,7 +591,7 @@ export default function PlanCompareSection() {
                     <td>
                       <a
                         className={`pp-activate-btn ${plan.isOccom ? "pp-activate-occom" : ""}`}
-                        href={getPlanUrl(plan)}
+                        href={getPlanUrl(plan, addressCarrier)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -693,7 +698,7 @@ export default function PlanCompareSection() {
                     <td key={p.id}>
                       <a
                         className={`pp-activate-btn ${p.isOccom ? "pp-activate-occom" : ""}`}
-                        href={getPlanUrl(p)}
+                        href={getPlanUrl(p, addressCarrier)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
