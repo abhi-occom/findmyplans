@@ -9,7 +9,7 @@ export default function Hero({ onStart, started = false }: { onStart: () => void
     <header className="sw-hero">
       <WaveBackdrop />
       <div className="sw-hero-topbar">
-        {started && <span className="sw-powered sw-powered-top">Powered by <strong>Occom</strong></span>}
+        {started && <span className="sw-powered sw-powered-top">{t("powered.prefix")}<strong>{t("powered.brand")}</strong></span>}
         <LanguageToggle />
       </div>
       <motion.div
@@ -36,7 +36,7 @@ export default function Hero({ onStart, started = false }: { onStart: () => void
             {started ? t("hero.cta.continue") : t("hero.cta.start")}
           </button>
           {!started && (
-            <span className="sw-powered sw-powered-cta">Powered by <strong>Occom</strong></span>
+            <span className="sw-powered sw-powered-cta">{t("powered.prefix")}<strong>{t("powered.brand")}</strong></span>
           )}
         </div>
 
