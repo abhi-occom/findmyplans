@@ -60,6 +60,25 @@ export default function PlanCompareSection() {
 
   const [browseWithoutAddress, setBrowseWithoutAddress] = useState(false);
 
+  const [step2Unlocked, setStep2Unlocked] = useState<boolean>(
+    () => typeof window !== "undefined" && !!localStorage.getItem("occom_lead_submitted")
+  );
+
+  useEffect(() => {
+    const onUnlock = () => setStep2Unlocked(true);
+    window.addEventListener("sw:lead-submitted", onUnlock);
+    return () => window.removeEventListener("sw:lead-submitted", onUnlock);
+  }, []);
+
+  const step2Ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (step2Unlocked) {
+      window.setTimeout(() => {
+        step2Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 400);
+    }
+  }, [step2Unlocked]);
+
   const tableRef = useRef<HTMLDivElement>(null);
   const addressBoxRef = useRef<HTMLDivElement>(null);
   const addressSectionRef = useRef<HTMLDivElement>(null);
@@ -417,6 +436,17 @@ export default function PlanCompareSection() {
           {statusMsg && <p className="pp-status show">{statusMsg}</p>}
         </div>
 
+        {!step2Unlocked && (
+          <div className="pp-locked-teaser" aria-hidden="true">
+            <div className="pp-locked-badge">{t("step2.lockedHint")}</div>
+            <h3>{t("step2.lockedTitle")}</h3>
+            <p>{t("step2.lockedBody")}</p>
+          </div>
+        )}
+
+        {step2Unlocked && <div ref={step2Ref} />}
+        {step2Unlocked && (
+        <>
         <SmartPlanFinder
           activeCohort={activeCohort}
           subOption={subOption}
@@ -599,6 +629,8 @@ export default function PlanCompareSection() {
             </button>
           </div>
         </div>
+        </>
+        )}
       </div>
 
       <div
