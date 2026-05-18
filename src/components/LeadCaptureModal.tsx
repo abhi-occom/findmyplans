@@ -50,9 +50,12 @@ const LeadCaptureModal = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return;
-
     const onTrigger = () => {
+      if (localStorage.getItem(STORAGE_KEY)) {
+        // Already submitted — just unlock Step 2 without re-showing the modal.
+        window.dispatchEvent(new CustomEvent("sw:lead-submitted"));
+        return;
+      }
       setOpen(true);
       document.body.style.overflow = "hidden";
     };

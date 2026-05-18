@@ -60,9 +60,9 @@ export default function PlanCompareSection() {
 
   const [browseWithoutAddress, setBrowseWithoutAddress] = useState(false);
 
-  const [step2Unlocked, setStep2Unlocked] = useState<boolean>(
-    () => typeof window !== "undefined" && !!localStorage.getItem("occom_lead_submitted")
-  );
+  // Step 2 always starts locked on each fresh load — it only unlocks after
+  // the user submits the lead-capture modal in the current session.
+  const [step2Unlocked, setStep2Unlocked] = useState<boolean>(false);
 
   useEffect(() => {
     const onUnlock = () => setStep2Unlocked(true);
