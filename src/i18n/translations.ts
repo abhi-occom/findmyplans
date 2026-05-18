@@ -301,6 +301,7 @@ export const translations = {
     "tbl.price": "价格",
     "tbl.rating": "Google 评分",
     "tbl.compare": "对比",
+    "tbl.activate": "开通套餐",
     "tbl.empty": "没有符合当前筛选条件的套餐。",
 
     "cmp.selected": "已选对比项",
