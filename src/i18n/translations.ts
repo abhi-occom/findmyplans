@@ -184,6 +184,9 @@ export const translations = {
     "lang.label": "Language",
     "lang.en": "EN",
     "lang.zh": "中文",
+
+    "powered.prefix": "Powered by ",
+    "powered.brand": "Occom",
   },
   zh: {
     "hero.eyebrow": "实时 · 覆盖全澳 NBN 网络",
@@ -345,6 +348,9 @@ export const translations = {
     "lang.label": "语言",
     "lang.en": "EN",
     "lang.zh": "中文",
+
+    "powered.prefix": "由 ",
+    "powered.brand": "Occom(澳世网络)提供支持",
   },
 } as const;
 
