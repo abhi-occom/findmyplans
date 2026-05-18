@@ -33,7 +33,31 @@ export const providerUrls: Record<string, string> = {
   Exetel: "https://www.exetel.com.au/internet/nbn",
 };
 
-export function getPlanUrl(plan: Plan): string {
+// Occom serves multiple wholesale networks. Pick the matching plans page
+// based on the carrier/network reported by the address API.
+export const occomNetworkUrls: Record<string, string> = {
+  NBN: "https://occom.com.au/residential/nbn-plans/",
+  OPTICOMM: "https://occom.com.au/opticomm-plans/",
+  REDTRAIN: "https://occom.com.au/redtrain-plans/",
+  SUPA: "https://occom.com.au/supa-plans/",
+};
+
+function normaliseCarrier(carrier?: string | null): string | null {
+  if (!carrier) return null;
+  const c = carrier.toString().toUpperCase();
+  if (c.includes("OPTICOMM")) return "OPTICOMM";
+  if (c.includes("REDTRAIN") || c.includes("RED TRAIN")) return "REDTRAIN";
+  if (c.includes("SUPA")) return "SUPA";
+  if (c.includes("NBN")) return "NBN";
+  return null;
+}
+
+export function getPlanUrl(plan: Plan, carrier?: string | null): string {
+  if (plan.isOccom) {
+    const net = normaliseCarrier(carrier);
+    if (net && occomNetworkUrls[net]) return occomNetworkUrls[net];
+    return occomNetworkUrls.NBN;
+  }
   return plan.url ?? providerUrls[plan.provider] ?? "#";
 }
 
