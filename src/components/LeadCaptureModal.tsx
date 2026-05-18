@@ -91,6 +91,7 @@ const LeadCaptureModal = () => {
       });
       localStorage.setItem(STORAGE_KEY, "1");
       setSuccess(true);
+      window.dispatchEvent(new CustomEvent("sw:lead-submitted"));
       setTimeout(() => {
         setClosing(true);
         setTimeout(() => {
