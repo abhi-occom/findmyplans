@@ -579,6 +579,7 @@ export default function PlanCompareSection() {
                         </span>
                         <span>{plan.rating}</span>
                       </div>
+                      <div className="pp-rating-count">{plan.ratingCount.toLocaleString()} reviews</div>
                     </td>
                     <td>
                       <input
