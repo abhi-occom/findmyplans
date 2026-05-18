@@ -438,12 +438,9 @@ export default function PlanCompareSection() {
 
         {!step2Unlocked && (
           <div className="pp-locked-teaser" aria-hidden="true">
-            <div className="pp-locked-badge">{t("step2.eyebrow") || "Step 2"}</div>
-            <h3>{t("step2.lockedTitle") || "Your personalised plan match is one step away"}</h3>
-            <p>
-              {t("step2.lockedBody") ||
-                "Check availability above and tell us where to send your match — we'll instantly unlock your tailored recommendations, comparison table and Smart Plan Finder."}
-            </p>
+            <div className="pp-locked-badge">{t("step2.lockedHint")}</div>
+            <h3>{t("step2.lockedTitle")}</h3>
+            <p>{t("step2.lockedBody")}</p>
           </div>
         )}
 
