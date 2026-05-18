@@ -687,6 +687,21 @@ export default function PlanCompareSection() {
                   <td><strong>{t("tbl.rating")}</strong></td>
                   {comparePlans.map((p) => <td key={p.id}>{p.rating} ★ ({p.ratingCount.toLocaleString()})</td>)}
                 </tr>
+                <tr>
+                  <td><strong>{t("tbl.activate")}</strong></td>
+                  {comparePlans.map((p) => (
+                    <td key={p.id}>
+                      <a
+                        className={`pp-activate-btn ${p.isOccom ? "pp-activate-occom" : ""}`}
+                        href={getPlanUrl(p)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t("tbl.activate")}
+                      </a>
+                    </td>
+                  ))}
+                </tr>
               </tbody>
             </table>
           )}
