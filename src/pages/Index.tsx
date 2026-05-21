@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import PlanCompareSection from "@/components/PlanCompareSection";
 import LeadCaptureModal from "@/components/LeadCaptureModal";
 import Hero from "@/components/sidewave/Hero";
+import DebugPanel from "@/components/DebugPanel";
 import { useT } from "@/i18n/LanguageContext";
 
 const Index = () => {
@@ -33,6 +34,7 @@ const Index = () => {
         <span className="sw-footer-meta">{t("footer.meta", { year: new Date().getFullYear() })}</span>
       </footer>
       <LeadCaptureModal />
+      <DebugPanel />
     </div>
   );
 };
