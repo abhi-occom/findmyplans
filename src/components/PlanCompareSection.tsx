@@ -1,9 +1,9 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 import {
   Plan,
-  plans as allPlans,
   Cohort,
   SubOption,
   cohortConfig,
@@ -11,7 +11,9 @@ import {
   getRecommendedIds,
   getDisplayPrice,
   getPlanUrl,
+  plans as staticPlans,
 } from "@/data/plans";
+import { fetchScrapePlans } from "@/api/plans";
 import SmartPlanFinder from "./SmartPlanFinder";
 import { useT } from "@/i18n/LanguageContext";
 import { TKey } from "@/i18n/translations";
@@ -38,6 +40,30 @@ interface AddressResult {
 
 export default function PlanCompareSection() {
   const { t } = useT();
+    const {
+    data: apiPlans,
+    isLoading: plansLoading,
+    isError: plansError,
+  } = useQuery({
+    queryKey: ["scrape-plans"],
+    queryFn: fetchScrapePlans,
+    staleTime: 5 * 60 * 1000,
+  });
+  
+  // Use API plans if available, otherwise fall back to static data
+  const allPlans = apiPlans && apiPlans.length > 0 ? apiPlans : staticPlans;
+  
+  // Debug: Log all DODO plans
+  useEffect(() => {
+    const dodoPlans = allPlans.filter(p => p.provider.toLowerCase().includes('dodo'));
+    console.log('=== DODO PLANS DEBUG ===');
+    console.log('Total plans:', allPlans.length);
+    console.log('DODO plans found:', dodoPlans.length);
+    console.log('Using:', apiPlans && apiPlans.length > 0 ? 'API data' : 'Static data');
+    dodoPlans.forEach(plan => {
+      console.log(`${plan.planName}: price=$${plan.price}, promoPrice=$${plan.promoPrice || 'NONE'}`);
+    });
+  }, [allPlans, apiPlans]);
   const cohortLabelKey: Record<Cohort, TKey> = {
     gaming: "cohort.gaming",
     wfh: "cohort.wfh",
@@ -199,14 +225,16 @@ export default function PlanCompareSection() {
         return false;
       if (addressTech) {
         const techStr = p.technology.toUpperCase();
-        // Plan must list this access tech (or be tech-agnostic FTTP-only on an FTTP line)
-        if (!techStr.split(/[\/,\s]+/).includes(addressTech.token)) return false;
+        const techTokens = techStr.split(/[\/,\s]+/);
+        const isGenericNbn = techTokens.includes("NBN");
+        const isNbnAddressTech = ["FTTP", "HFC", "FTTC", "FTTB", "FTTN", "FW"].includes(addressTech.token);
+        if (!techTokens.includes(addressTech.token) && !(isGenericNbn && isNbnAddressTech)) return false;
         if (p.speed > addressTech.maxSpeed) return false;
       }
       if (speedFilter && p.speed !== speedFilter) return false;
       return true;
     });
-  }, [stateFilter, postcode, speedFilter, addressTech]);
+  }, [allPlans, stateFilter, postcode, speedFilter, addressTech]);
 
   const sortedPlans = useMemo(() => {
     let list = [...filteredPlans];
@@ -283,6 +311,14 @@ export default function PlanCompareSection() {
   };
 
   const comparePlans = allPlans.filter((p) => compareIds.has(p.id));
+
+  useEffect(() => {
+    setCompareIds((prev) => {
+      const validIds = new Set(allPlans.map((plan) => plan.id));
+      const next = new Set(Array.from(prev).filter((id) => validIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [allPlans]);
 
   const handleCohortSelect = (cohort: Cohort | null) => {
     setActiveCohort(cohort);
@@ -534,14 +570,28 @@ export default function PlanCompareSection() {
               </tr>
             </thead>
             <tbody>
-              {sortedPlans.length === 0 && (
+              {plansLoading && (
+                <tr>
+                  <td colSpan={7} className="pp-empty-cell">
+                    {t("tbl.loading")}
+                  </td>
+                </tr>
+              )}
+              {!plansLoading && plansError && (
+                <tr>
+                  <td colSpan={7} className="pp-empty-cell">
+                    {t("tbl.apiError")}
+                  </td>
+                </tr>
+              )}
+              {!plansLoading && !plansError && sortedPlans.length === 0 && (
                 <tr>
                   <td colSpan={7} className="pp-empty-cell">
                     {t("tbl.empty")}
                   </td>
                 </tr>
               )}
-              {sortedPlans.map((plan) => {
+              {!plansLoading && !plansError && sortedPlans.map((plan) => {
                 const isRec = recommendedIds.has(plan.id);
                 const badge = getBadgeText(plan.id);
                 const displayPrice = getDisplayPrice(plan);

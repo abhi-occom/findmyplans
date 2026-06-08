@@ -31,6 +31,7 @@ export const providerUrls: Record<string, string> = {
   Tangerine: "https://www.tangerinetelecom.com.au/nbn-plans",
   Vodafone: "https://www.vodafone.com.au/internet/nbn-plans",
   Exetel: "https://www.exetel.com.au/internet/nbn",
+  Dodo: "https://www.dodo.com/nbn",
 };
 
 // Occom serves multiple wholesale networks. Pick the matching plans page
@@ -241,6 +242,7 @@ export const occomPlans: Plan[] = [
 
 // ── Competitor Plans (static sample data) ────────────────────
 export const competitorPlans: Plan[] = [
+  { id: "dodo-1000", provider: "Dodo", planName: "NBN 1000", speed: 1000, price: 129, promoPrice: 109, rating: 3.9, ratingCount: 4200, technology: "FTTP", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"], url: "https://www.dodo.com/nbn" },
   { id: "1", provider: "Superloop", planName: "Home Fast 100", speed: 100, price: 69, rating: 4.6, ratingCount: 2841, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
   { id: "2", provider: "Aussie Broadband", planName: "Everyday 100", speed: 100, price: 79, rating: 4.5, ratingCount: 5120, technology: "FTTP/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },
   { id: "3", provider: "Telstra", planName: "Essential Plus", speed: 50, price: 85, rating: 3.8, ratingCount: 12400, technology: "FTTP/FTTN/HFC", states: ["NSW","VIC","QLD","SA","WA","TAS","ACT","NT"] },

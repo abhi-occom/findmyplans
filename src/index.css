@@ -743,15 +743,23 @@ All colors MUST be HSL.
 }
 
 #planpal-compare-section .pp-price-promo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   font-weight: 800;
   color: var(--pp-green-dark);
   font-size: 16px;
+  line-height: 1.4;
 }
 
 #planpal-compare-section .pp-price-original {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   font-weight: 500;
   color: hsl(213 15% 64%);
   font-size: 12px;
+  line-height: 1.4;
   text-decoration: line-through;
 }
 
@@ -1370,8 +1378,24 @@ body { color: var(--sw-text); }
   color: hsl(165 80% 78%);
 }
 #planpal-compare-section .pp-price { color: var(--pp-navy); }
-#planpal-compare-section .pp-price-promo { color: var(--sw-mint); }
-#planpal-compare-section .pp-price-original { color: hsl(210 15% 45%); }
+#planpal-compare-section .pp-price-promo { 
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--sw-mint); 
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+}
+#planpal-compare-section .pp-price-original { 
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: hsl(210 15% 45%); 
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+}
 
 #planpal-compare-section .pp-empty-cell { color: var(--pp-muted); }
 

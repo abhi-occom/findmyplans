@@ -132,6 +132,8 @@ export const translations = {
     "tbl.rating": "Google Rating",
     "tbl.compare": "Compare",
     "tbl.activate": "Activate Plan",
+    "tbl.loading": "Loading latest plans...",
+    "tbl.apiError": "Plan data is unavailable right now.",
     "tbl.empty": "No plans match your current filters.",
 
     // Compare bar / modal
