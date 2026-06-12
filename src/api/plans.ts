@@ -1,7 +1,7 @@
 import { Plan } from "@/data/plans";
 
 const AU_STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
-const DEFAULT_API_BASE_URL = "http://10.10.9.227:5000/";
+const DEFAULT_API_BASE_URL = "http://127.0.0.1:5000/";
 
 export interface ScrapeApiPlan {
   id?: string | number;
@@ -25,6 +25,11 @@ export interface ScrapeApiPlan {
   standardPrice?: number | string | null;
   was_price?: number | string | null;
   wasPrice?: number | string | null;
+  carrier?: string | null;
+  carrier_name?: string | null;
+  carrierName?: string | null;
+  network_carrier?: string | null;
+  networkCarrier?: string | null;
   network_type?: string | null;
   technology?: string | null;
   source_url?: string | null;
@@ -114,6 +119,13 @@ export function normalizeScrapePlan(raw: ScrapeApiPlan): Plan | null {
   const ratingCount = toNumber(raw.rating_count ?? raw.ratingCount) ?? 0;
   const provider = toDisplayName(providerRaw);
   const technology = (raw.network_type ?? raw.technology ?? "NBN").toString().toUpperCase();
+  const carrier = (
+    raw.carrier ??
+    raw.carrier_name ??
+    raw.carrierName ??
+    raw.network_carrier ??
+    raw.networkCarrier
+  )?.toString();
   const url = (raw.source_url ?? raw.url)?.toString();
   const id = raw.id?.toString() || stableId([providerRaw, planName, speed, price]);
 
@@ -137,6 +149,7 @@ export function normalizeScrapePlan(raw: ScrapeApiPlan): Plan | null {
     states: raw.states?.length ? raw.states : AU_STATES,
     postcodes: raw.postcodes,
     isOccom: provider.toLowerCase() === "occom",
+    carrier,
     url,
   };
 }

@@ -134,6 +134,7 @@ export const translations = {
     "tbl.activate": "Activate Plan",
     "tbl.loading": "Loading latest plans...",
     "tbl.apiError": "Plan data is unavailable right now.",
+    "tbl.checkingAddress": "Checking which network serves your address...",
     "tbl.empty": "No plans match your current filters.",
 
     // Compare bar / modal
@@ -307,6 +308,9 @@ export const translations = {
     "tbl.rating": "Google 评分",
     "tbl.compare": "对比",
     "tbl.activate": "开通套餐",
+    "tbl.loading": "正在加载最新套餐……",
+    "tbl.apiError": "套餐数据暂时不可用。",
+    "tbl.checkingAddress": "正在查询您地址可接入的网络……",
     "tbl.empty": "没有符合当前筛选条件的套餐。",
 
     "cmp.selected": "已选对比项",

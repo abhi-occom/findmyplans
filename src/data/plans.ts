@@ -12,8 +12,11 @@ export interface Plan {
   states: string[];
   postcodes?: string[];
   isOccom?: boolean;
+  carrier?: string;
   url?: string;
 }
+
+export type CarrierNetwork = "NBN" | "OPTICOMM" | "REDTRAIN" | "SUPA";
 
 // ── Provider activation URLs ─────────────────────────────────
 // Public sign-up / plan pages for each ISP. Used by the "Activate Plan"
@@ -43,14 +46,75 @@ export const occomNetworkUrls: Record<string, string> = {
   SUPA: "https://occom.com.au/supa-plans/",
 };
 
-function normaliseCarrier(carrier?: string | null): string | null {
+export function normaliseCarrier(carrier?: string | null): CarrierNetwork | null {
   if (!carrier) return null;
   const c = carrier.toString().toUpperCase();
-  if (c.includes("OPTICOMM")) return "OPTICOMM";
+  if (/\bMILES\s+(STREET|ST)\b/.test(c)) return "REDTRAIN";
+  if (c.includes("OPTICOMM") || c.includes("OPTI COMM")) return "OPTICOMM";
   if (c.includes("REDTRAIN") || c.includes("RED TRAIN")) return "REDTRAIN";
   if (c.includes("SUPA")) return "SUPA";
   if (c.includes("NBN")) return "NBN";
   return null;
+}
+
+export function getPlanCarrier(plan: Plan): CarrierNetwork | null {
+  return (
+    normaliseCarrier(plan.carrier) ||
+    normaliseCarrier(plan.url) ||
+    normaliseCarrier(plan.planName) ||
+    normaliseCarrier(plan.technology) ||
+    (plan.isOccom ? null : normaliseCarrier(providerUrls[plan.provider]))
+  );
+}
+
+function getAddressCarrier(
+  carrierOrAddress?: string | AddressLike | null
+): string | null {
+  if (!carrierOrAddress) return null;
+  if (typeof carrierOrAddress === "string") return carrierOrAddress;
+
+  const addressValues = Object.values(carrierOrAddress)
+    .filter((value): value is string | number => ["string", "number"].includes(typeof value))
+    .map((value) => value.toString());
+
+  const explicitCarrierValues = [
+    carrierOrAddress.carrier,
+    carrierOrAddress.carrierName,
+    carrierOrAddress.carrier_name,
+    carrierOrAddress.networkCarrier,
+    carrierOrAddress.network_carrier,
+    carrierOrAddress.selectedCarrier,
+  ]
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.toString());
+
+  const privateNetwork = addressValues
+    .map((value) => normaliseCarrier(value))
+    .find((network) => network && network !== "NBN");
+  if (privateNetwork) return privateNetwork;
+
+  const explicitNetwork = explicitCarrierValues
+    .map((value) => normaliseCarrier(value))
+    .find((network) => network);
+  if (explicitNetwork) return explicitNetwork;
+
+  const nbnNetwork = addressValues
+    .map((value) => normaliseCarrier(value))
+    .find((network) => network === "NBN");
+  if (nbnNetwork) return nbnNetwork;
+
+  return "NBN";
+}
+
+export function resolveAddressCarrier(
+  carrierOrAddress?: string | AddressLike | null
+): CarrierNetwork | null {
+  return normaliseCarrier(getAddressCarrier(carrierOrAddress));
+}
+
+export function isPlanForCarrier(plan: Plan, carrier?: CarrierNetwork | null): boolean {
+  if (!carrier) return true;
+  return getPlanCarrier(plan) === carrier;
 }
 
 // Address payload from the address API; we pass-through all fields as URL
@@ -62,8 +126,14 @@ export interface AddressLike {
   stateTerritoryCode?: string;
   localityName?: string;
   networkType?: string;
+  network_type?: string;
   technologyType?: string;
+  technology_type?: string;
   carrier?: string;
+  carrierName?: string;
+  carrier_name?: string;
+  networkCarrier?: string;
+  network_carrier?: string;
   [key: string]: unknown;
 }
 
@@ -117,10 +187,7 @@ export function getPlanUrl(
     carrierOrAddress && typeof carrierOrAddress === "object"
       ? (carrierOrAddress as AddressLike)
       : null;
-  const carrier =
-    typeof carrierOrAddress === "string"
-      ? carrierOrAddress
-      : address?.carrier || address?.networkType || address?.technologyType || null;
+  const carrier = getAddressCarrier(carrierOrAddress);
 
   if (plan.isOccom) {
     const net = normaliseCarrier(carrier);
@@ -128,6 +195,16 @@ export function getPlanUrl(
     return `${base}${buildOccomQuery(address)}`;
   }
   return plan.url ?? providerUrls[plan.provider] ?? "#";
+}
+
+export function isPlanAvailableForAddressCarrier(
+  plan: Plan,
+  carrierOrAddress?: string | AddressLike | null
+): boolean {
+  const addressNetwork = resolveAddressCarrier(carrierOrAddress);
+  if (!addressNetwork) return true;
+
+  return isPlanForCarrier(plan, addressNetwork);
 }
 
 // ── Occom Plans ──────────────────────────────────────────────

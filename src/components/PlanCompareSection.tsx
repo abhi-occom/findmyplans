@@ -11,7 +11,10 @@ import {
   getRecommendedIds,
   getDisplayPrice,
   getPlanUrl,
+  getPlanCarrier,
+  resolveAddressCarrier,
   plans as staticPlans,
+  type CarrierNetwork,
 } from "@/data/plans";
 import { fetchScrapePlans } from "@/api/plans";
 import SmartPlanFinder from "./SmartPlanFinder";
@@ -23,6 +26,11 @@ const STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
 
 function starsStyle(rating: number): string {
   return `${(rating / 5) * 100}%`;
+}
+
+export function planMatchesResolvedCarrier(plan: Plan, carrier: CarrierNetwork | null): boolean {
+  if (!carrier) return true;
+  return getPlanCarrier(plan) === carrier;
 }
 
 interface AddressResult {
@@ -78,6 +86,11 @@ export default function PlanCompareSection() {
   const [addressQuery, setAddressQuery] = useState("");
   const [addressResults, setAddressResults] = useState<AddressResult[]>([]);
   const [addressLoading, setAddressLoading] = useState(false);
+  // Tracks whether the address lookup for the current typed query has
+  // finished. While a typed address is still unresolved we must NOT show
+  // unfiltered plans, otherwise e.g. a RedTrain address briefly shows
+  // NBN/Opticomm/fibre plans on the first search.
+  const [addressSearchComplete, setAddressSearchComplete] = useState(false);
   const [addressOpen, setAddressOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<AddressResult | null>(null);
   const [speedFilter, setSpeedFilter] = useState(0);
@@ -110,11 +123,29 @@ export default function PlanCompareSection() {
   const tableRef = useRef<HTMLDivElement>(null);
   const addressBoxRef = useRef<HTMLDivElement>(null);
   const addressSectionRef = useRef<HTMLDivElement>(null);
+  const addressLookupSeq = useRef(0);
 
   const addressCarrier = selectedAddress?.carrier
     || selectedAddress?.networkType
     || selectedAddress?.technologyType
     || null;
+  const suggestedAddressForFilter = !selectedAddress && addressResults.length > 0
+    ? addressResults[0]
+    : null;
+  const carrierFilterContext = selectedAddress
+    ? { ...selectedAddress, typedAddress: addressQuery, selectedCarrier: addressCarrier }
+    : suggestedAddressForFilter
+    ? { ...suggestedAddressForFilter, typedAddress: addressQuery }
+    : addressCarrier ?? addressQuery;
+    const selectedCarrierFilter = resolveAddressCarrier(carrierFilterContext);
+
+  // A typed address that hasn't resolved to a carrier yet — hold back the
+  // unfiltered plan list until the lookup completes (or fails).
+  const addressLookupPending =
+    !selectedAddress &&
+    !addressSearchComplete &&
+    addressQuery.trim().length >= 3 &&
+    !selectedCarrierFilter;
 
   const addressReady = !!selectedAddress;
   const addressLabel = selectedAddress
@@ -133,14 +164,39 @@ export default function PlanCompareSection() {
     setStatusMsg(t("status.browseNational"));
   };
 
+    const handleAddressQueryChange = (value: string) => {
+    addressLookupSeq.current += 1;
+    setAddressQuery(value);
+    setSelectedAddress(null);
+    setAddressResults([]);
+    setAddressSearchComplete(false);
+    setAddressOpen(false);
+    setStateFilter("");
+    setPostcode("");
+    setSuburb("");
+    setCompareIds(new Set());
+  };
+
   // Debounced address lookup against Occom address API
   useEffect(() => {
     const q = addressQuery.trim();
-    if (q.length < 3) {
-      setAddressResults([]);
+    const selectedLabel = selectedAddress
+      ? (selectedAddress.shortAddress || selectedAddress.name || "").trim()
+      : "";
+        if (selectedAddress && q === selectedLabel) {
+      addressLookupSeq.current += 1;
       setAddressLoading(false);
+      setAddressSearchComplete(true);
       return;
     }
+    if (q.length < 3) {
+      addressLookupSeq.current += 1;
+      setAddressResults([]);
+      setAddressLoading(false);
+      setAddressSearchComplete(false);
+      return;
+    }
+    const requestId = ++addressLookupSeq.current;
     setAddressLoading(true);
     const ctrl = new AbortController();
     const t = window.setTimeout(async () => {
@@ -155,24 +211,30 @@ export default function PlanCompareSection() {
           }
         );
         const data = await res.json();
+        if (requestId !== addressLookupSeq.current || addressQuery.trim() !== q) return;
         let list: AddressResult[] = [];
         const raw = typeof data?.body === "string" ? JSON.parse(data.body) : data?.body ?? data;
         if (Array.isArray(raw)) list = raw;
-        setAddressResults(list.slice(0, 8));
+                setAddressResults(list.slice(0, 8));
+        setAddressSearchComplete(true);
         setAddressOpen(true);
       } catch (err) {
+        if (requestId !== addressLookupSeq.current) return;
         if ((err as { name?: string })?.name !== "AbortError") {
           setAddressResults([]);
+          setAddressSearchComplete(true);
         }
       } finally {
-        setAddressLoading(false);
+        if (requestId === addressLookupSeq.current) {
+          setAddressLoading(false);
+        }
       }
     }, 280);
     return () => {
       ctrl.abort();
       window.clearTimeout(t);
     };
-  }, [addressQuery]);
+  }, [addressQuery, selectedAddress]);
 
   // Close suggestions on outside click
   useEffect(() => {
@@ -220,6 +282,7 @@ export default function PlanCompareSection() {
 
   const filteredPlans = useMemo(() => {
     return allPlans.filter((p) => {
+      if (!planMatchesResolvedCarrier(p, selectedCarrierFilter)) return false;
       if (stateFilter && !p.states.includes(stateFilter)) return false;
       if (postcode && p.postcodes && p.postcodes.length > 0 && !p.postcodes.includes(postcode))
         return false;
@@ -234,7 +297,7 @@ export default function PlanCompareSection() {
       if (speedFilter && p.speed !== speedFilter) return false;
       return true;
     });
-  }, [allPlans, stateFilter, postcode, speedFilter, addressTech]);
+  }, [allPlans, selectedCarrierFilter, stateFilter, postcode, speedFilter, addressTech]);
 
   const sortedPlans = useMemo(() => {
     let list = [...filteredPlans];
@@ -260,7 +323,7 @@ export default function PlanCompareSection() {
     window.dispatchEvent(new CustomEvent("sw:open-lead-modal"));
     if (selectedAddress) {
       const tech = selectedAddress.networkType || selectedAddress.technologyType || "";
-      const carrier = selectedAddress.carrier ? ` · ${selectedAddress.carrier}` : "";
+      const carrier = selectedCarrierFilter ? ` · ${selectedCarrierFilter}` : "";
       setStatusMsg(
         t("status.availableAt", {
           n: count,
@@ -285,14 +348,20 @@ export default function PlanCompareSection() {
   };
 
   const handleSelectAddress = (a: AddressResult) => {
+    addressLookupSeq.current += 1;
     setSelectedAddress(a);
     setAddressQuery(a.shortAddress || a.name);
-    setAddressOpen(false);
+        setAddressOpen(false);
+    setAddressResults([]);
+    setAddressSearchComplete(true);
+    setCompareIds(new Set());
     if (a.stateTerritoryCode) setStateFilter(a.stateTerritoryCode);
     if (a.postcode) setPostcode(a.postcode);
     if (a.localityName) setSuburb(a.localityName);
     const tech = a.networkType || a.technologyType || "";
-    const carrier = a.carrier ? ` · ${a.carrier}` : "";
+    const carrier = resolveAddressCarrier({ ...a, typedAddress: a.shortAddress || a.name })
+      ? ` · ${resolveAddressCarrier({ ...a, typedAddress: a.shortAddress || a.name })}`
+      : "";
     setStatusMsg(
       t("status.confirmed", {
         addr: a.shortAddress || a.name,
@@ -344,7 +413,7 @@ export default function PlanCompareSection() {
   };
 
   return (
-    <section id="planpal-compare-section">
+    <section id="planpal-compare-section" data-carrier-filter={selectedCarrierFilter ?? ""}>
       <div className="pp-wrap">
         <div className="pp-heading">
           <span className="pp-step-eyebrow">{t("step1.eyebrow")}</span>
@@ -360,10 +429,7 @@ export default function PlanCompareSection() {
                 type="text"
                 placeholder={t("step1.address.placeholder")}
                 value={addressQuery}
-                onChange={(e) => {
-                  setAddressQuery(e.target.value);
-                  setSelectedAddress(null);
-                }}
+                onChange={(e) => handleAddressQueryChange(e.target.value)}
                 onFocus={() => addressResults.length > 0 && setAddressOpen(true)}
                 autoComplete="off"
               />
@@ -584,14 +650,21 @@ export default function PlanCompareSection() {
                   </td>
                 </tr>
               )}
-              {!plansLoading && !plansError && sortedPlans.length === 0 && (
+                            {!plansLoading && !plansError && addressLookupPending && (
+                <tr>
+                  <td colSpan={7} className="pp-empty-cell">
+                    {t("tbl.checkingAddress")}
+                  </td>
+                </tr>
+              )}
+              {!plansLoading && !plansError && !addressLookupPending && sortedPlans.length === 0 && (
                 <tr>
                   <td colSpan={7} className="pp-empty-cell">
                     {t("tbl.empty")}
                   </td>
                 </tr>
               )}
-              {!plansLoading && !plansError && sortedPlans.map((plan) => {
+              {!plansLoading && !plansError && !addressLookupPending && sortedPlans.map((plan) => {
                 const isRec = recommendedIds.has(plan.id);
                 const badge = getBadgeText(plan.id);
                 const displayPrice = getDisplayPrice(plan);
