@@ -23,6 +23,8 @@ import { TKey } from "@/i18n/translations";
 
 const SPEED_FILTERS = [0, 25, 50, 100, 250, 500, 750, 1000];
 const STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
+export const SELECTED_ADDRESS_RELOAD_KEY = "planpal:selected-address-after-reload";
+type SortKey = "price" | "speed" | "rating";
 
 function starsStyle(rating: number): string {
   return `${(rating / 5) * 100}%`;
@@ -31,6 +33,25 @@ function starsStyle(rating: number): string {
 export function planMatchesResolvedCarrier(plan: Plan, carrier: CarrierNetwork | null): boolean {
   if (!carrier) return true;
   return getPlanCarrier(plan) === carrier;
+}
+
+export function comparePlansBySort(sortBy: SortKey, a: Plan, b: Plan): number {
+  if (sortBy === "price") {
+    const priceDelta = getDisplayPrice(a) - getDisplayPrice(b);
+    if (priceDelta !== 0) return priceDelta;
+  }
+
+  if (sortBy === "speed") {
+    const speedDelta = b.speed - a.speed;
+    if (speedDelta !== 0) return speedDelta;
+  }
+
+  if (sortBy === "rating") {
+    const ratingDelta = b.rating - a.rating;
+    if (ratingDelta !== 0) return ratingDelta;
+  }
+
+  return a.provider.localeCompare(b.provider) || a.planName.localeCompare(b.planName);
 }
 
 interface AddressResult {
@@ -94,16 +115,45 @@ export default function PlanCompareSection() {
   const [addressOpen, setAddressOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<AddressResult | null>(null);
   const [speedFilter, setSpeedFilter] = useState(0);
-  const [sortBy, setSortBy] = useState<"price" | "speed" | "rating">("price");
+  const [sortBy, setSortBy] = useState<SortKey>("price");
   const [statusMsg, setStatusMsg] = useState("");
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [modalOpen, setModalOpen] = useState(false);
 
   const [browseWithoutAddress, setBrowseWithoutAddress] = useState(false);
+  const [scrollToResultsAfterReload, setScrollToResultsAfterReload] = useState(false);
 
   // Step 2 always starts locked on each fresh load — it only unlocks after
   // the user submits the lead-capture modal in the current session.
   const [step2Unlocked, setStep2Unlocked] = useState<boolean>(false);
+
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem(SELECTED_ADDRESS_RELOAD_KEY);
+    if (!saved) return;
+
+    window.sessionStorage.removeItem(SELECTED_ADDRESS_RELOAD_KEY);
+    try {
+      const address = JSON.parse(saved) as AddressResult;
+      const label = address.shortAddress || address.name || "";
+      if (!label) return;
+
+      addressLookupSeq.current += 1;
+      setSelectedAddress(address);
+      setAddressQuery(label);
+      setAddressResults([]);
+      setAddressSearchComplete(true);
+      setAddressOpen(false);
+      setCompareIds(new Set());
+      setStep2Unlocked(true);
+      setScrollToResultsAfterReload(true);
+      setStatusMsg("");
+      if (address.stateTerritoryCode) setStateFilter(address.stateTerritoryCode);
+      if (address.postcode) setPostcode(address.postcode);
+      if (address.localityName) setSuburb(address.localityName);
+    } catch {
+      window.sessionStorage.removeItem(SELECTED_ADDRESS_RELOAD_KEY);
+    }
+  }, []);
 
   useEffect(() => {
     const onUnlock = () => setStep2Unlocked(true);
@@ -113,12 +163,23 @@ export default function PlanCompareSection() {
 
   const step2Ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (step2Unlocked) {
+    if (step2Unlocked && !scrollToResultsAfterReload) {
       window.setTimeout(() => {
         step2Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 400);
     }
-  }, [step2Unlocked]);
+  }, [step2Unlocked, scrollToResultsAfterReload]);
+
+  useEffect(() => {
+    if (!step2Unlocked || !scrollToResultsAfterReload || !selectedAddress) return;
+
+    window.setTimeout(() => {
+      document
+        .getElementById("planpal-results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setScrollToResultsAfterReload(false);
+    }, 500);
+  }, [step2Unlocked, scrollToResultsAfterReload, selectedAddress]);
 
   const tableRef = useRef<HTMLDivElement>(null);
   const addressBoxRef = useRef<HTMLDivElement>(null);
@@ -156,12 +217,12 @@ export default function PlanCompareSection() {
     addressSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     const input = addressSectionRef.current?.querySelector("input");
     setTimeout(() => (input as HTMLInputElement | null)?.focus(), 350);
-    setStatusMsg(t("status.requestAddress"));
+    setStatusMsg("");
   };
 
   const handleBrowseWithoutAddress = () => {
     setBrowseWithoutAddress(true);
-    setStatusMsg(t("status.browseNational"));
+    setStatusMsg("");
   };
 
     const handleAddressQueryChange = (value: string) => {
@@ -175,6 +236,7 @@ export default function PlanCompareSection() {
     setPostcode("");
     setSuburb("");
     setCompareIds(new Set());
+    setStatusMsg("");
   };
 
   // Debounced address lookup against Occom address API
@@ -304,11 +366,7 @@ export default function PlanCompareSection() {
     if (activeCohort) {
       list = rankPlans(list, activeCohort, subOption ?? undefined);
     } else {
-      list.sort((a, b) => {
-        if (sortBy === "price") return getDisplayPrice(a) - getDisplayPrice(b);
-        if (sortBy === "speed") return b.speed - a.speed;
-        return b.rating - a.rating;
-      });
+      list.sort((a, b) => comparePlansBySort(sortBy, a, b));
     }
     return list;
   }, [filteredPlans, activeCohort, subOption, sortBy]);
@@ -348,6 +406,14 @@ export default function PlanCompareSection() {
   };
 
   const handleSelectAddress = (a: AddressResult) => {
+    try {
+      window.sessionStorage.setItem(SELECTED_ADDRESS_RELOAD_KEY, JSON.stringify(a));
+      window.location.reload();
+      return;
+    } catch {
+      // Fall back to in-place selection if storage or reload is unavailable.
+    }
+
     addressLookupSeq.current += 1;
     setSelectedAddress(a);
     setAddressQuery(a.shortAddress || a.name);
@@ -358,16 +424,7 @@ export default function PlanCompareSection() {
     if (a.stateTerritoryCode) setStateFilter(a.stateTerritoryCode);
     if (a.postcode) setPostcode(a.postcode);
     if (a.localityName) setSuburb(a.localityName);
-    const tech = a.networkType || a.technologyType || "";
-    const carrier = resolveAddressCarrier({ ...a, typedAddress: a.shortAddress || a.name })
-      ? ` · ${resolveAddressCarrier({ ...a, typedAddress: a.shortAddress || a.name })}`
-      : "";
-    setStatusMsg(
-      t("status.confirmed", {
-        addr: a.shortAddress || a.name,
-        tech: tech ? ` (${tech}${carrier})` : carrier,
-      })
-    );
+    setStatusMsg("");
   };
 
   const toggleCompare = (id: string) => {
@@ -399,6 +456,12 @@ export default function PlanCompareSection() {
   const handleReset = () => {
     setActiveCohort(null);
     setSubOption(null);
+  };
+
+  const handleSortChange = (key: SortKey) => {
+    setActiveCohort(null);
+    setSubOption(null);
+    setSortBy(key);
   };
 
   // Get badge text for recommended plans (top plan gets primary badge, others get secondary)
@@ -600,6 +663,7 @@ export default function PlanCompareSection() {
           <div className="pp-chips">
             {SPEED_FILTERS.map((s) => (
               <button
+                type="button"
                 key={s}
                 className={`pp-chip ${speedFilter === s ? "active" : ""}`}
                 onClick={() => setSpeedFilter(s)}
@@ -612,9 +676,10 @@ export default function PlanCompareSection() {
             <span>{t("res.sort")}</span>
             {(["price", "speed", "rating"] as const).map((key) => (
               <button
+                type="button"
                 key={key}
                 className={`pp-sort-btn ${!activeCohort && sortBy === key ? "active" : ""}`}
-                onClick={() => { setSortBy(key); setActiveCohort(null); setSubOption(null); }}
+                onClick={() => handleSortChange(key)}
               >
                 {t(`sort.${key}` as TKey)}
               </button>

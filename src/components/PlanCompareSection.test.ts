@@ -4,8 +4,9 @@ import {
   occomPlans,
   resolveAddressCarrier,
   isPlanAvailableForAddressCarrier,
+  type Plan,
 } from "@/data/plans";
-import { planMatchesResolvedCarrier } from "./PlanCompareSection";
+import { comparePlansBySort, planMatchesResolvedCarrier } from "./PlanCompareSection";
 
 // These tests cover the guard that prevents a first-time address search
 // from briefly showing plans that don't match the resolved carrier. The
@@ -127,5 +128,52 @@ describe("address carrier resolution", () => {
     expect(planMatchesResolvedCarrier(scrapedRedTrainPlan, "NBN")).toBe(false);
     expect(planMatchesResolvedCarrier(scrapedNbnPlan, "NBN")).toBe(true);
     expect(planMatchesResolvedCarrier(scrapedRedTrainPlan, "REDTRAIN")).toBe(true);
+  });
+});
+
+describe("plan sorting", () => {
+  it("sorts by displayed price in ascending order", () => {
+    const plans: Plan[] = [
+      {
+        id: "expensive",
+        provider: "Provider C",
+        planName: "Expensive",
+        speed: 100,
+        price: 99,
+        rating: 4.1,
+        ratingCount: 10,
+        technology: "NBN",
+        states: ["NSW"],
+      },
+      {
+        id: "promo-cheapest",
+        provider: "Provider A",
+        planName: "Promo Cheapest",
+        speed: 100,
+        price: 89,
+        promoPrice: 59,
+        rating: 4.1,
+        ratingCount: 10,
+        technology: "NBN",
+        states: ["NSW"],
+      },
+      {
+        id: "middle",
+        provider: "Provider B",
+        planName: "Middle",
+        speed: 100,
+        price: 69,
+        rating: 4.1,
+        ratingCount: 10,
+        technology: "NBN",
+        states: ["NSW"],
+      },
+    ];
+
+    expect(plans.sort((a, b) => comparePlansBySort("price", a, b)).map((plan) => plan.id)).toEqual([
+      "promo-cheapest",
+      "middle",
+      "expensive",
+    ]);
   });
 });

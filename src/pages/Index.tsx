@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import PlanCompareSection from "@/components/PlanCompareSection";
+import PlanCompareSection, {
+  SELECTED_ADDRESS_RELOAD_KEY,
+} from "@/components/PlanCompareSection";
 import LeadCaptureModal from "@/components/LeadCaptureModal";
 import Hero from "@/components/sidewave/Hero";
 import { useT } from "@/i18n/LanguageContext";
@@ -7,7 +9,10 @@ import { useT } from "@/i18n/LanguageContext";
 const Index = () => {
   const { t } = useT();
   const compareRef = useRef<HTMLDivElement>(null);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(() =>
+    typeof window !== "undefined" &&
+    !!window.sessionStorage.getItem(SELECTED_ADDRESS_RELOAD_KEY)
+  );
   const handleStart = () => {
     setStarted(true);
     requestAnimationFrame(() => {

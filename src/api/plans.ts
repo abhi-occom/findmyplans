@@ -1,7 +1,7 @@
 import { Plan } from "@/data/plans";
 
 const AU_STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"];
-const DEFAULT_API_BASE_URL = "http://127.0.0.1:5000/";
+const DEFAULT_API_BASE_URL = "http://10.10.9.227:5000/";
 
 export interface ScrapeApiPlan {
   id?: string | number;
